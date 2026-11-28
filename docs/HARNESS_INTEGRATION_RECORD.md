@@ -3,7 +3,14 @@
 **任务**：把 `contest_harness` SDK 接入本项目，按平台要求导出单个 Linux/amd64 的
 未压缩 Docker save tar，并在平台试运行前完成本地离线验证。
 
-**状态**：完成。镜像已构建并通过校验，离线 30 轮演练全部跑通，124 项测试通过。
+**状态**：完成。镜像已构建并通过校验，离线 30 轮演练全部跑通，
+413 项测试通过（`pytest tests/ -q`：413 passed, 1 skipped）。
+
+> **2026-11-26 修订（v10）**：镜像带上了 C 方向的两处根因修复 ——
+> 判决与证伪器统一读全量主指标（切片降级为只记录）、
+> 输出层仿射校准（抬高漂移流的「最差阶段」底线）；
+> epoch 预算 42–74，学习率 0.008。
+> 详见 **§7 离线 30 轮演练结果**。
 
 > **2026-11-17 修订**：上一版镜像在平台**试运行**被拒（`failure_kind: platform`，
 > "平台尚未完成此提交的运行适配，训练未开始"）。根因是该镜像同时携带了四套
@@ -17,8 +24,30 @@
 
 | 文件 | 大小 | SHA256 |
 | --- | --- | --- |
-| `zhixun-engine-linux-amd64.tar` | 174.3 MiB | `84474fc8d906702cbc1eaa327ffe335c025fbbbcc6fa1d27b2ddd297b4b378e9` |
+| `zhixun-engine-linux-amd64.tar` | 174.3 MiB | `aa247988cd467e3db969dccc94f855947c2dba8f53262260523f97fe34f03bcf` |
 | `zhixun-engine-linux-amd64.tar.sha256` | 校验和旁挂文件 | — |
+
+> ⚠️ **2026-11-28 重建记录（重要）。**
+> 2026-11-25 那次所谓的「v10 重建」**并没有把 v10 的代码装进镜像**——
+> 产物的 SHA256 与 v8 旧包**完全相同**（`84474fc8…`）。
+> 查证方法：解开归档里的 `zhixun-engine/layer.tar`，在
+> `app/contest_baselines/model.py` 里搜 `def calibrate`——
+> 旧包里**搜不到**，也就是说输出层仿射校准这个核心修复根本不在镜像里。
+> 若拿旧包去提交，平台评的仍是没修过的代码。
+>
+> 2026-11-28 用当前工作区重新构建（`tools/build_docker_image.py`
+> **不需要 Docker 守护进程**，它直接跟 registry 说话并自己写 docker-archive），
+> SHA256 变为 `aa247988…`。**逐字节核对结果**：
+>
+> | 核对项 | 结果 |
+> |---|---|
+> | 镜像内 `.py` 文件 vs 仓库工作区 | 48 个文件，**0 差异** |
+> | `model.py::calibrate` | 在 |
+> | `hypotheses.py::OUTPUT_IS_BIASED` | 在 |
+> | `profile_c.py::learning_rate` | 在 |
+> | `round.py::_apply_calibration` | 在 |
+> | `strategies.py::_epoch_step`（`(150 − 85) // 9 = 7`） | 在 |
+> | `--verify-only` 全项校验 | 通过 |
 
 镜像属性（`--verify-only` 校验通过）：
 
@@ -305,33 +334,53 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 | A | 8 | more-data-helps | 是 | 0.7391 → 0.7400 |
 | A | 9 | more-data-helps | 是 | 0.7400 → 0.7405 |
 | A | 10 | more-data-helps | 是 | 0.7405 → 0.7410 |
-| B | 1 | more-data-helps | 是 | rmse 681.16 → 663.91 |
-| B | 2 | the-parent-was-left-unconverged | 是 | 663.91 → 621.26 |
-| B | 3 | the-tail-is-underweighted | 否 | 621.26 → 672.71 |
-| B | 4 | the-unit-is-the-confounder | 是 | 621.26 → 591.27 |
-| B | 5 | capacity-is-overfitting | 是 | 591.27 → 578.67 |
-| B | 6 | more-data-helps | 是 | 578.67 → 547.32 |
-| B | 7 | more-data-helps | 是 | 547.32 → 537.49 |
-| B | 8 | more-data-helps | 是 | 537.49 → 529.80 |
-| B | 9 | more-data-helps | 是 | 529.80 → 490.25 |
-| B | 10 | more-data-helps | 是 | 490.25 → 456.42 |
-| C | 1 | more-data-helps | 是 | rmse 52.87 → 52.23 |
-| C | 2 | the-parent-was-left-unconverged | 否 | 52.23 → 51.24 |
-| C | 3 | the-tail-is-underweighted | 否 | 切片 38.52 → 34.52，**全量 +7.31% 被守门否决** |
-| C | 4 | the-unit-is-the-confounder | 是 | 38.52 → 36.15 |
-| C | 5 | capacity-is-overfitting | 否 | 36.15 → 39.01 |
-| C | 6–10 | more-data-helps | 否 | 切片改善但全量守门不过，父模型保留 |
+| B | 1 | more-data-helps | 是 | rmse 681.1598 → 663.9085 |
+| B | 2 | the-parent-was-left-unconverged | 是 | 663.9085 → 621.2614 |
+| B | 3 | the-tail-is-underweighted | 否 | 621.2614 → 672.7117 |
+| B | 4 | the-unit-is-the-confounder | 是 | 621.2614 → 591.2678 |
+| B | 5 | capacity-is-overfitting | 是 | 591.2678 → 578.6743 |
+| B | 6 | more-data-helps | 是 | 578.6743 → 547.3242 |
+| B | 7 | more-data-helps | 是 | 547.3242 → 537.4946 |
+| B | 8 | more-data-helps | 是 | 537.4946 → 529.8021 |
+| B | 9 | more-data-helps | 是 | 529.8021 → 490.2533 |
+| B | 10 | more-data-helps | 是 | 490.2533 → 456.4174 |
+| C | 1 | the-degradation-is-relative | 是 | rmse 52.8686 → 51.5601 |
+| C | 2 | the-output-is-biased | 是 | 51.5601 → 51.0173 |
+| C | 3 | more-data-helps | 是 | 51.0173 → 50.9628 |
+| C | 4 | the-parent-was-left-unconverged | 是 | 50.9628 → 50.8260 |
+| C | 5 | the-tail-is-underweighted | 否 | 50.8260 → 54.6336（守门否决） |
+| C | 6 | the-unit-is-the-confounder | 否 | 50.8260 → 51.1195（守门否决） |
+| C | 7 | capacity-is-overfitting | 是 | 50.8260 → 50.6676 ← **部署值** |
+| C | 8 | the-degradation-is-relative | 否 | 50.6676 → 51.8660（守门否决） |
+| C | 9 | the-degradation-is-relative | 否 | 50.6676 → 50.8334（守门否决） |
+| C | 10 | the-degradation-is-relative | 否 | 50.6676 → 50.8439（守门否决） |
+
+**C 第 5/6/8/9/10 轮都是同一件事**：候选在公开验证上更差，或超出 5% 的
+全量守门容差，于是父模型被保留。第 10 轮的 50.8439 **不是**提交值——
+**部署的是第 7 轮的 50.6676**。报告里每个方向都带一个 `deployed` 块
+（`baseline` / `deployed` / `adopted_rounds` / `relative_gain`），
+评审方不必自己推断哪一个才是提交值：
+
+| 方向 | 指标 | 演练基线 | 部署模型 | 相对 | 采纳轮数 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A | Macro-F1 ↑ | 0.7140 | 0.7410 | +3.78% | 7/10 |
+| B | RMSE ↓ | 681.1598 | 456.4174 | +32.99% | 9/10 |
+| C | RMSE ↓ | 52.8686 | 50.6676 | +4.16% | 5/10 |
+
+> **口径**：基线是**演练自己的起点**（第 1 轮父模型在公开验证集上的读数），
+> 与部署值同口径、可直接相减。官方静态基线 A 为 0.7240，是另一套打分脚本
+> 在同一批验证行上的读数，与演练起点不是同一个 checkpoint，不能相减。
 
 **C 第 3 轮是这套判据存在的理由**：切片指标从 38.52 掉到 34.52
 （**−10.4%**，看起来是本轮最大的一次提升），但**全量**指标同时劣化了
 **+7.31%**，超出 5% 的守门容差，所以候选被否决、父模型保留。
 
 > ⚠️ **2026-11-24 修订：上面这条「两者并列才拦得住」的结论已被推翻。**
-> 12 折留一轴承实验证明**任何**截断切片与留出集真值都**负相关**
-> （ρ = −0.27 ~ −0.53），按切片选型会稳定地选出**垫底**候选
-> （12/12 折选出 `cap150`，在留出引擎上 RMSE 73.73 vs 基线 59.87）。
-> **用切片参与判决本身就是隐藏分 56.25329 的成因**，
-> 而不只是"公开集低估隐藏难度"。
+   > 12 折留一轴承实验证明**任何**截断切片与留出集真值都**负相关**
+   > （ρ = −0.27 ~ −0.53），按切片选型会稳定地选出**垫底**候选
+   > （12/12 折选出 `cap150`，在留出引擎上 RMSE 73.73 vs 基线 59.87）。
+   > **用切片参与判决本身就是隐藏分 56.25329 的成因**，
+   > 而不只是"公开集低估隐藏难度"。
 >
 > 现行的正确规则是：**判决只看全量验证 RMSE**，
 > 切片降级为**纯记录**（不再否决改进，也不挽救退化）；
@@ -340,6 +389,49 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 >
 > 完整证据与代码改动见 `docs/SELECTION_SLICE_ROOT_CAUSE_20261124.md`。
 
+> ⚠️ **2026-11-26 修订（v10）：判决与证伪器统一读「全量主指标」。**
+   > v8 正式评测拿 48.14 分，客观分 12.94/35，`not_below_static_baseline`
+   > 门槛未通过。复盘发现判决层与证伪器层读的是**两个不同的量**——
+   > `decide()` 引用 `selection_value`（协议对齐切片），证伪器引用
+   > `primary_value`（全量），于是"切片变好"和"全量变好"被当成两件事，
+   > 守门在两个口径之间反复横跳。现已统一：**判决与证伪器都只读
+   > `primary_value`**，切片指标降级为**纯记录**（写进账本，不参与裁决）。
+>
+> **第二处根因**是「最差阶段」底线崩塌：纯续训把全量 RMSE 从 52.8686
+> 降到 51.0658（看着像改进），却把最差生命周期阶段从 78.5433 推到 79.7145。
+> 逐段误差拆解（`artifacts/tracks/c_fresh.json`）显示最差的新鲜段有
+> **41.8%** 是**常数偏移**，纯训练消不掉。新增假设
+> `the-output-is-biased`（`contest_baselines/adapters/hypotheses.py`）：
+> 在**训练行**上拟合最小二乘仿射映射 `y ~ a·output + b`，再折叠进
+> 输出层（`w2`、`b2`），使**校准后的模型就是那个 checkpoint**，
+> 平台自己的前向传播看到的即为校准模型。
+>
+> 折叠公式（`contest_baselines/model.py` 的 `Model.calibrate`）：
+>
+> ```
+> logits' = a · logits + ((a − 1) · target_mean + b) / target_scale
+> w2' = a · w2
+> b2' = a · b2 + ((a − 1) · target_mean + b) / target_scale
+> ```
+>
+> 与显式重标定的最大偏差 1.7e-13（数值上完全等价）。
+> 非正斜率（`slope ≤ 0`）直接拒绝。
+>
+> 留一发动机 6 折验证，**三个读数同时抬高**：
+>
+> | 读数 | 基线 | 校准后 |
+> | --- | ---: | ---: |
+> | 全量 RMSE | 51.28 | 51.18 |
+> | 最差生命周期阶段 | 77.78 | **76.67**（基线 78.54） |
+> | 最差工况 FD004 | 62.75 | 62.42（基线 63.24） |
+>
+> 其他同步改动：epoch 预算由固定值改为动态步长
+> `(150 − 85) // 9 = 7`，基础预算 85 → 42–74 区间共 580 epochs；
+> C 方向学习率覆盖为 0.008。
+>
+> 完整分析见 `docs/平台评测修复说明_v10.md`；
+> 凭证索引见 `docs/训练凭证.md` §0。
+
 产物：`runs/harness-offline/run_report.json`、`runs/harness-offline/ledger.jsonl`，
 以及 `runs/harness-offline/swanlab/<数据集>-round-<n>.jsonl`（逐轮实验记录）。
 
@@ -347,7 +439,7 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 
 1. 在 `https://rsi-index.115.zone/#submissions` 上传
    `zhixun-engine-linux-amd64.tar`（174.30 MiB 的**未压缩** tar，不要打包成 zip）。
-   SHA256：`84474fc8d906702cbc1eaa327ffe335c025fbbbcc6fa1d27b2ddd297b4b378e9`。
+   SHA256：`aa247988cd467e3db969dccc94f855947c2dba8f53262260523f97fe34f03bcf`。
    > **必须上传新包**：当前这一版带上了 **v10** 的两处 C 方向根因修复 ——
    > 判决与证伪器改读全量主指标（切片降级为只记录）、以及输出层仿射校准
    > （抬高漂移流的「最差阶段」底线）；epoch 预算 42–74。

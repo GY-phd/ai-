@@ -40,17 +40,29 @@ def main():
     subs = [
         ("作品文档.txt%s（51.4 KB）" % BT, "作品文档.txt%s（%.1f KB）" % (BT, kb(works))),
         ("作品文档.txt%s（62.2 KB）" % BT, "作品文档.txt%s（%.1f KB）" % (BT, kb(works))),
+        ("作品文档.txt%s（62.7 KB）" % BT, "作品文档.txt%s（%.1f KB）" % (BT, kb(works))),
         ("| 34 | 模型配置（txt，≤50M） | %s01_模型配置/作品文档.txt%s | 51.4 KB |"
          % (BT, BT), "| 34 | 模型配置（txt，≤50M） | %s01_模型配置/作品文档.txt%s | %.1f KB |"
          % (BT, BT, kb(works))),
         ("| 34 | 模型配置（txt，≤50M） | %s01_模型配置/作品文档.txt%s | 62.2 KB |"
          % (BT, BT), "| 34 | 模型配置（txt，≤50M） | %s01_模型配置/作品文档.txt%s | %.1f KB |"
          % (BT, BT, kb(works))),
+        ("| 34 | 模型配置（txt，≤50M） | %s01_模型配置/作品文档.txt%s | 62.7 KB |"
+         % (BT, BT), "| 34 | 模型配置（txt，≤50M） | %s01_模型配置/作品文档.txt%s | %.1f KB |"
+         % (BT, BT, kb(works))),
         ("平台唯一文件入口 (62.2 KB)", "平台唯一文件入口 (%.1f KB)" % kb(works)),
+        ("平台唯一文件入口 (62.7 KB)", "平台唯一文件入口 (%.1f KB)" % kb(works)),
+        ("★ 平台唯一文件入口 (62.7 KB)", "★ 平台唯一文件入口 (%.1f KB)" % kb(works)),
         ("| 37 | 系统运行说明文档（pdf，≤10M） | %s04_系统运行说明文档/系统运行说明文档.pdf%s | 236 KB |"
          % (BT, BT), "| 37 | 系统运行说明文档（pdf，≤10M） | %s04_系统运行说明文档/系统运行说明文档.pdf%s | %.0f KB |"
          % (BT, BT, kb(run_doc))),
+        ("| 37 | 系统运行说明文档（pdf，≤10M） | %s04_系统运行说明文档/系统运行说明文档.pdf%s | 237 KB |"
+         % (BT, BT), "| 37 | 系统运行说明文档（pdf，≤10M） | %s04_系统运行说明文档/系统运行说明文档.pdf%s | %.0f KB |"
+         % (BT, BT, kb(run_doc))),
         ("| 38 | 项目说明书（pdf，≤10M） | %s05_项目说明书/项目说明书.pdf%s | 278 KB |"
+         % (BT, BT), "| 38 | 项目说明书（pdf，≤10M） | %s05_项目说明书/项目说明书.pdf%s | %.0f KB |"
+         % (BT, BT, kb(spec))),
+        ("| 38 | 项目说明书（pdf，≤10M） | %s05_项目说明书/项目说明书.pdf%s | 310 KB |"
          % (BT, BT), "| 38 | 项目说明书（pdf，≤10M） | %s05_项目说明书/项目说明书.pdf%s | %.0f KB |"
          % (BT, BT, kb(spec))),
         ("44.6 KB + 26 KB + 36 KB", "%.1f KB + %.0f KB + %.0f KB"
@@ -59,13 +71,31 @@ def main():
          "%.0f KB + %.0f KB + %.0f KB + %.0f KB + %.0f KB"
          % (kb(record_pdf), kb(record_txt), kb(report), kb(ledger),
             swan_bytes / 1024.0)),
+        ("175 KB + 8 KB + 45 KB + 26 KB + 45 KB",
+         "%.0f KB + %.0f KB + %.0f KB + %.0f KB + %.0f KB"
+         % (kb(record_pdf), kb(record_txt), kb(report), kb(ledger),
+            swan_bytes / 1024.0)),
         ("云端实验记录.pdf                    ★ 上传用 (168 KB)",
          "云端实验记录.pdf                    ★ 上传用 (%.0f KB)" % kb(record_pdf)),
+        ("云端实验记录.pdf                    ★ 上传用（168 KB）",
+         "云端实验记录.pdf                    ★ 上传用（%.0f KB）" % kb(record_pdf)),
         ("云端实验记录.txt                    ★ 上传用 (7 KB)",
          "云端实验记录.txt                    ★ 上传用 (%.0f KB)" % kb(record_txt)),
+        ("云端实验记录.txt                    ★ 上传用（7 KB）",
+         "云端实验记录.txt                    ★ 上传用（%.0f KB）" % kb(record_txt)),
         ("≈4.59 MiB", "≈%.2f MiB" % mib(zip_path)),
         ("系统运行说明文档.pdf%s（236 KB, 4 页）" % BT,
          "系统运行说明文档.pdf%s（%.0f KB, 4 页）" % (BT, kb(run_doc))),
+        ("系统运行说明文档.pdf%s（237 KB, 4 页）" % BT,
+         "系统运行说明文档.pdf%s（%.0f KB, 4 页）" % (BT, kb(run_doc))),
+        ("项目说明书.pdf                      ★ (278 KB, 5 页)",
+         "项目说明书.pdf                      ★ (%.0f KB, 5 页)" % kb(spec)),
+        ("项目说明书.pdf                      ★ (310 KB, 5 页)",
+         "项目说明书.pdf                      ★ (%.0f KB, 5 页)" % kb(spec)),
+        ("系统运行说明文档.pdf                ★ (236 KB, 4 页)",
+         "系统运行说明文档.pdf                ★ (%.0f KB, 4 页)" % kb(run_doc)),
+        ("系统运行说明文档.pdf                ★ (237 KB, 4 页)",
+         "系统运行说明文档.pdf                ★ (%.0f KB, 4 页)" % kb(run_doc)),
         ("模型配置.txt                        单独的模型配置 (8.1 KB)",
          "模型配置.txt                        单独的模型配置 (%.1f KB)" % kb(model_cfg)),
     ]

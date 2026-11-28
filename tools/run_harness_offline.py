@@ -438,7 +438,8 @@ def main(argv=None):
         # The last adopted parent is no longer needed.
         for path in keep:
             shutil.rmtree(path, ignore_errors=True)
-        report["datasets"][key] = {"rounds": rounds}
+        report["datasets"][key] = {"rounds": rounds,
+                                   "deployed": _deployed_summary(key, rounds)}
 
     path = out / "run_report.json"
     path.write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
@@ -479,6 +480,45 @@ def _delta(entry):
     if name not in before or name not in after:
         return ""
     return "%s %.4f -> %.4f" % (name, before[name], after[name])
+
+
+def _deployed_summary(dataset_key, rounds):
+    """What the platform would actually score: the **deployed** model.
+
+    The last round of a dataset is not necessarily the deployed one.
+    A candidate that the guard rejected leaves the parent in place, so
+    the final round's ``validation_after`` describes a model that was
+    *not* submitted.  A reviewer reading the report would otherwise
+    take the last number they see for the submitted score.
+
+    The deployed model is the last **adopted** candidate, and the
+    platform scores that one.
+    """
+    metric = "macro_f1" if dataset_key == "A" else "rmse"
+    baseline = None
+    deployed = None
+    adopted = 0
+    for entry in rounds:
+        before = entry.get("validation_before") or {}
+        after = entry.get("validation_after") or {}
+        if metric in before and baseline is None:
+            baseline = float(before[metric])
+        if entry.get("adopted") and metric in after:
+            deployed = float(after[metric])
+            adopted += 1
+    summary = {
+        "metric": metric,
+        "baseline": baseline,
+        "deployed": deployed,
+        "adopted_rounds": adopted,
+        "total_rounds": len(rounds),
+    }
+    if baseline and deployed is not None:
+        if metric == "macro_f1":
+            summary["relative_gain"] = round((deployed - baseline) / baseline, 6)
+        else:
+            summary["relative_gain"] = round((baseline - deployed) / baseline, 6)
+    return summary
 
 
 if __name__ == "__main__":

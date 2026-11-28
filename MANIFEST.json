@@ -1,8 +1,8 @@
 {
   "name": "zhixun-engine-b",
   "contains_model_weights": false,
-  "total_bytes": 10340029,
-  "file_count": 486,
+  "total_bytes": 10395561,
+  "file_count": 491,
   "note": "Weights are intentionally absent; the harness regenerates them from the data package at evaluation time.",
   "digest_form": "sha256 over the canonical form of the file (LF line endings, binary payloads untouched), so the digest and the recorded size are the same on every platform.",
   "files": {
@@ -43,8 +43,8 @@
       "sha256": "bea4f9c773fb69d76e3c0ea7831bfb775c8e0cb198a70a3ceac43c0ff6c9e82e"
     },
     "README.md": {
-      "bytes": 27209,
-      "sha256": "f95b10545a2cf20b78573f86509a5ca7f8012d4ce66bf1f203ed1c6931e750ec"
+      "bytes": 28828,
+      "sha256": "ae89933f94daf90bca32952ec58541377e0816ac245bf2086112cc3c9ed3a11e"
     },
     "_tmp_calib_run.txt": {
       "bytes": 16756,
@@ -531,8 +531,8 @@
       "sha256": "cd82dec30ba59084facebd8febc332c4d62df683b66a21abfd65052594c0f1ba"
     },
     "docs/HARNESS_INTEGRATION_RECORD.md": {
-      "bytes": 21703,
-      "sha256": "ef6ea3d3ca1ba22be738154e4e84d3fd94a3bb6d482525d8eef441e23294834e"
+      "bytes": 26863,
+      "sha256": "bf01f6615cc1517c8640f9382d29b5554e3fb6c33bfa304433b36ed2655bc08c"
     },
     "docs/INDUSTRIAL_CPU_CHECK.md": {
       "bytes": 7313,
@@ -543,8 +543,8 @@
       "sha256": "bb851ae9a0543988e272b4082af27a78b1a6472e624a198e9fd8688c6bb102c5"
     },
     "docs/PLATFORM_REPORT_REVIEW.md": {
-      "bytes": 21075,
-      "sha256": "44722ada119f67b7a573b0725d17c43012abe267c0503c2ac9b08f2e82fc61db"
+      "bytes": 22378,
+      "sha256": "4088ee95f5e1d5fc3715004efa9ed14f821f23b9d9032cc1b3f7ca4eb7ccf45a"
     },
     "docs/PLATFORM_RUN_20261123_ANALYSIS.md": {
       "bytes": 6204,
@@ -587,8 +587,8 @@
       "sha256": "f134399d48b50b432addeaff76dd51c7afb5caf901f5f95c10f069f4acf69c9b"
     },
     "docs/figures/fig02_平台实测成绩.png": {
-      "bytes": 218970,
-      "sha256": "2928a6fbb0d6eef1e77e6481186c0fa3bc1692ee16bd3553a0935ec3d32b5926"
+      "bytes": 219673,
+      "sha256": "ebfd83e5c6909a7aa6a908a24ed53469574c965b2e7d308637de76791e62be7e"
     },
     "docs/figures/fig03_切片口径负相关根因.png": {
       "bytes": 248700,
@@ -627,8 +627,8 @@
       "sha256": "322fa03b72c79ce87c1709a5ce36eef895dd07078ccb9565a3f45f5d173240f9"
     },
     "docs/作品文档.md": {
-      "bytes": 12231,
-      "sha256": "717d40636b24ec11e7a262890760aece16c6d1de204a1248de3ac6168a483978"
+      "bytes": 13603,
+      "sha256": "90ce790eca9e18a626e5216596f12c26d2072f140d42e0a9c2b858252bcbf1dd"
     },
     "docs/实验计划.md": {
       "bytes": 3588,
@@ -636,35 +636,35 @@
     },
     "docs/平台提交表单填写指南.md": {
       "bytes": 25676,
-      "sha256": "46ff0f59324181ca925cc3fe6be5931189199d969d8f94f32ed98aaabef0abd2"
+      "sha256": "e50aa7fe66e3a1cec15d14143dc56596ee6e110b848d37c5649074d10d7862cf"
     },
     "docs/平台正式评测复盘_48分根因.md": {
-      "bytes": 11238,
-      "sha256": "7d148ad54fc177a2e525316779e80e14a2b2b95088c089c3af8cff02bf27e173"
+      "bytes": 14856,
+      "sha256": "92f9f219f8433daf79ec0f10af85716f8a82acc94229f64b4fea8fe01c3c53d1"
     },
     "docs/平台规则与评分要点_20261124.md": {
       "bytes": 6623,
       "sha256": "171caa9de678a3011caad93d933b8c9969d065cf8f2bd4662ea6ed29a50b581a"
     },
     "docs/平台评测修复说明_v10.md": {
-      "bytes": 17914,
-      "sha256": "f8fda90f4d8b6f10f5b58de66ec31ffc058b6fa54a3e9d9b7bd263ba6b0c6e10"
+      "bytes": 17902,
+      "sha256": "51fa03e7534912c95b2ebbb0f343f9c7a7c41e684e0ff0c59b0e8af300b283c9"
     },
     "docs/平台评测修复说明_v9.md": {
       "bytes": 12724,
-      "sha256": "6e9b13632293b53e704f0ec009a09f9d1b0f1d44f0195d54f59392712c0351eb"
+      "sha256": "a2e4a57c9f37a23509bc9c0d04597620089a21a845abfb9a3d563f702eaf823f"
     },
     "docs/技术报告_正文.md": {
-      "bytes": 15671,
-      "sha256": "b276e0a783493859f861995b57e6b0d916ad542d7a4a24b7d1f09d139498a1d9"
+      "bytes": 16002,
+      "sha256": "15efa6b5c1ba1e76f08c096f4fd2716083755cbe2a6ede7b60bff6ea8f6489a5"
     },
     "docs/数据适配说明.md": {
       "bytes": 4237,
       "sha256": "2c94a062be4d61db39ea6f1764acc9ec9eda877e0c97276d9f4548e4639db5b2"
     },
     "docs/最新技术成果与技术总览.md": {
-      "bytes": 33422,
-      "sha256": "d367ae654ef2c203d32c15db9ee9c59f552bf62ef9aa4e3d688ee7cd90041e8c"
+      "bytes": 35338,
+      "sha256": "98249ddcceac53fdf0ad1045cb7d64d4ba6ac8a55ab5499ddc8a5eabbec15447"
     },
     "docs/来源声明.md": {
       "bytes": 4989,
@@ -675,12 +675,12 @@
       "sha256": "f5930f4847a2b190154cd21bbbfbdec82992e439c1e300f40cd389fa16766c50"
     },
     "docs/百度网盘链接_上传与填写指引.md": {
-      "bytes": 6003,
-      "sha256": "657617fb30f0c024cd2d295e1da813c43b60d2302d3ec64dc03e165e49d44361"
+      "bytes": 6825,
+      "sha256": "69ff2f15f2c3064e6bacdba2a8a16a8427f560c8e1258b9aef272264634a4107"
     },
     "docs/答辩PPT内容大纲.md": {
       "bytes": 24551,
-      "sha256": "e6bd01c8c4cc05344bb4c3ed57c6a3aff3c6a6f2de8be3f90f70b273e5fa39e6"
+      "sha256": "afd889323cdec64c126399ff03304f5f16a0ed582b78bf55ae88e7b4a83a3ecc"
     },
     "docs/答辩PPT配图索引.md": {
       "bytes": 7208,
@@ -692,19 +692,19 @@
     },
     "docs/系统运行说明文档_正文.md": {
       "bytes": 11476,
-      "sha256": "1d9706225f4c237c5dd71c0ada9dfd9669dfc4b8416a84fc23a286fa5284722a"
+      "sha256": "aab4997cc24832d857c51bbc53d9592e720ba75ef06f84e93653b108c4bc6f0a"
     },
     "docs/训练凭证.md": {
-      "bytes": 13427,
-      "sha256": "a8151a7fa4bd033249b4e156919cf5ef59140251976e0300a6fc7b4ab1fa017a"
+      "bytes": 16450,
+      "sha256": "4eeca290b1ff84746042158d6dca7e740daa0b6f969423578fc482440a8aefb5"
     },
     "docs/设计论证.md": {
       "bytes": 9703,
       "sha256": "3e8e12dd7dbcb9c659419999737c5106420e0acbdd3df612654975e8a5b0379c"
     },
     "docs/项目说明书_正文.md": {
-      "bytes": 17734,
-      "sha256": "3c36854505e4653b5cdeb3e5981b908f1ade133d992a2dadd28f0ec601683b83"
+      "bytes": 18065,
+      "sha256": "70a1131938f4032c747baf4b2cff0d8f9ecf22bc2b7b930cd32feabc5a7540ce"
     },
     "evidence/README.md": {
       "bytes": 2270,
@@ -1391,8 +1391,8 @@
       "sha256": "7f0da1eeeffb8fcf1b07226271c53e965ed56865408df9629c4beab03a93c0e6"
     },
     "runs/harness-offline/run_report.json": {
-      "bytes": 44362,
-      "sha256": "25951d9aaf3424ce1618b36bf5b1a4e2cf3c3a6bb1a211837b196b33556b831c"
+      "bytes": 45041,
+      "sha256": "dded7e45e402f4df9c8f8ea23affd1995f364606ee5dd30d50eaf9c50f904c95"
     },
     "runs/harness-offline/swanlab/A-round-1.jsonl": {
       "bytes": 1246,
@@ -1570,6 +1570,10 @@
       "bytes": 10483,
       "sha256": "2e637f2ea06a2f28e29b91dc8a2cd651c598adf1955353cdbd13078ecb878c84"
     },
+    "tests/test_image_matches_source.py": {
+      "bytes": 7594,
+      "sha256": "5a98e2f8d5cca52089042a951bac46903372bb367d251e43ca776b58646a4b42"
+    },
     "tests/test_layers.py": {
       "bytes": 10946,
       "sha256": "e7353b84c2997c81080dd705c7d6b8297e8172d1a713b41e32f912edb1ef539b"
@@ -1614,6 +1618,10 @@
       "bytes": 9473,
       "sha256": "95af84c6636e67f19ac83dd2f30ed149c05147e309b914d5498b5246eca5f08d"
     },
+    "tests/test_rehearsal_gain_consistency.py": {
+      "bytes": 4503,
+      "sha256": "764ab07bb0c86c72ce1d344961054875a9c0bc19da69763b142cdee5eb648539"
+    },
     "tests/test_rul_lifetime.py": {
       "bytes": 8276,
       "sha256": "f73fc9e3bb3b773e9e948f97dda2a830d2cd4a676a75c45f893b785ca8bc8583"
@@ -1642,6 +1650,10 @@
       "bytes": 5945,
       "sha256": "bd6a017adc11fe2c7100205517df223b85db085b678dd6c36b35f5003b0fa2b7"
     },
+    "tools/add_deployed_summary.py": {
+      "bytes": 1965,
+      "sha256": "78e798a0bb8763273988d839a2d0c3d25c95a2b7fbd7a0379c75ebfa9c56ee47"
+    },
     "tools/audit_readme_numbers.py": {
       "bytes": 5500,
       "sha256": "c957458cb4adfb53f61c3d122e90cd91d7805842f90088b6f0a30812ec5234db"
@@ -1667,8 +1679,8 @@
       "sha256": "2d9597fb5679279240dc04eb85f0e6437c8292b3733468dbf3cb9742beda63cc"
     },
     "tools/build_ppt_figures.py": {
-      "bytes": 46497,
-      "sha256": "bb02eed7008738575d4ab0a96111a7ae009383ce292306c6c580daa65715b49a"
+      "bytes": 47136,
+      "sha256": "f9f94177beddbbc1d8c5ee3954a4dcb8f03cd76359e6082782c3dd9489760f69"
     },
     "tools/build_source_archive.py": {
       "bytes": 4561,
@@ -1729,6 +1741,10 @@
     "tools/explore_profile_a.py": {
       "bytes": 3952,
       "sha256": "e75899142ab810692e94a7626accdd083704d26cf77466dbdc303acbb50f96b2"
+    },
+    "tools/fix_a_baseline_scale.py": {
+      "bytes": 5259,
+      "sha256": "c541347a7dc12ccfc1a2f9aa6c4cbdd2fd86d57a8f715b0aecc5a781edbee67c"
     },
     "tools/git_hooks/pre-commit": {
       "bytes": 5270,
@@ -1799,8 +1815,8 @@
       "sha256": "f3199e350b8108d7aa8c61310e7e50c63c6f292827a93dbc02c0ff5c2a9d8ee8"
     },
     "tools/run_harness_offline.py": {
-      "bytes": 23026,
-      "sha256": "c53ead0a84f6764dc6dd6ccede5ac4a4f36743463ea22e9b2e902bda1cdeed3e"
+      "bytes": 24579,
+      "sha256": "b3a145b39b2f74348471c3fc08de778c6c0e0a4eb97b30e89eba4d27aaf8b184"
     },
     "tools/run_matrix.ps1": {
       "bytes": 2937,
@@ -1822,9 +1838,13 @@
       "bytes": 10904,
       "sha256": "47140ff6564374fc7e5bb37f61c864d94a086f81ed8ec93a34d974aebec7ae84"
     },
+    "tools/sync_package_docs.py": {
+      "bytes": 2492,
+      "sha256": "c2ff79c2f98a573bb12288e6cc68690794bd0f519392aa9581f824cede33ff05"
+    },
     "tools/sync_package_sizes.py": {
-      "bytes": 4189,
-      "sha256": "d7b0bcd3ef6886bb11d2fe08947264d6511a07369e6e6770b39700e541e35eb4"
+      "bytes": 6693,
+      "sha256": "32a8b9a8d326b94b7d955ecb4c59e042f0948b30fc11effad4224c7f717f0373"
     },
     "tools/sync_tracks_into_ai2.py": {
       "bytes": 9686,
@@ -1943,8 +1963,8 @@
       "sha256": "dfd93f15cf771fd21ad2be456caedfb36e22d26ef1e223c0f3ce9c50c18ac041"
     },
     "基岩智序-完整调试过程.md": {
-      "bytes": 34082,
-      "sha256": "41af2805dcd5bd89da527aa2c6dc638078f0f363eaf21c86f717c760c42414be"
+      "bytes": 42240,
+      "sha256": "072765da03361e91fa064291fe92700f2e819c7b31f824028dc21b78690a7d3f"
     },
     "智训引擎-系统总思路.md": {
       "bytes": 19973,

@@ -387,7 +387,15 @@
             "rel": 0.0
           }
         }
-      ]
+      ],
+      "deployed": {
+        "metric": "macro_f1",
+        "baseline": 0.7140297220788709,
+        "deployed": 0.7410254021535835,
+        "adopted_rounds": 7,
+        "total_rounds": 10,
+        "relative_gain": 0.037808
+      }
     },
     "B": {
       "rounds": [
@@ -771,7 +779,15 @@
             "rel": 0.0
           }
         }
-      ]
+      ],
+      "deployed": {
+        "metric": "rmse",
+        "baseline": 681.1598326043113,
+        "deployed": 456.41735953621526,
+        "adopted_rounds": 9,
+        "total_rounds": 10,
+        "relative_gain": 0.329941
+      }
     },
     "C": {
       "rounds": [
@@ -1315,7 +1331,15 @@
             "after": 50.843942804740344
           }
         }
-      ]
+      ],
+      "deployed": {
+        "metric": "rmse",
+        "baseline": 52.86857256611151,
+        "deployed": 50.667639129255406,
+        "adopted_rounds": 5,
+        "total_rounds": 10,
+        "relative_gain": 0.04163
+      }
     }
   }
 }

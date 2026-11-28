@@ -222,7 +222,19 @@ def fig_platform_scores():
     # re-measuring that checkpoint locally produces; the two differ by
     # the platform's split, and the platform's number is the one the
     # score is relative to.  B and C agree to four decimals.
+    #
+    # The figure, however, compares the rehearsal's **own** numbers,
+    # so it has to subtract the rehearsal's own baseline: the report
+    # now carries it as ``deployed.baseline``.  Subtracting the
+    # platform's 0.7240 from the rehearsal's validation score mixes
+    # two scales and understates A's gain (it printed +2.35 % against
+    # the real +3.78 %).  The platform's number stays in the tables
+    # that talk about the platform's own run.
     STATIC = {"A": 0.7240, "B": 681.160, "C": 52.8686}
+    for key in STATIC:
+        block = rep["datasets"][key].get("deployed") or {}
+        if block.get("baseline") is not None:
+            STATIC[key] = float(block["baseline"])
     C_STATIC = STATIC["C"]
     C_OURS = _final("C", "rmse")
     C_BEST = C_OURS
