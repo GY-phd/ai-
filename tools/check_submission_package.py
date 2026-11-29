@@ -12,10 +12,33 @@ Usage::
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
 import zipfile
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _docx_text(path: Path) -> str:
+    """The visible text of a ``.docx``.
+
+    A ``.docx`` is a ZIP of XML parts, so the paragraphs are read out
+    of ``word/document.xml`` directly - no Word library needed.
+    """
+    import xml.etree.ElementTree as ET
+
+    with zipfile.ZipFile(path) as archive:
+        xml = archive.read("word/document.xml")
+    root = ET.fromstring(xml)
+    namespace = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    lines = []
+    for paragraph in root.iter(namespace + "p"):
+        text = "".join(node.text or "" for node in paragraph.iter(namespace + "t"))
+        if text.strip():
+            lines.append(text)
+    return "\n".join(lines)
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "提交材料_20261125"
@@ -97,6 +120,21 @@ def main():
             problems.append("行 %d %s：扩展名 .%s，应为 .%s" % (row, label, suffix, fmt))
         print("%-4s %-22s %-12s %12d %12d  %s"
               % (row, label, suffix, size, limit, "OK" if not verdict else "；".join(verdict)))
+
+    # The rule asks for the netdisk link in a doc/docx when the mirror
+    # is over 50 MB, so that document has to be present and it has to
+    # describe the archive that actually ships.
+    docx_path = PKG / "02_Harness系统镜像" / "harness网盘链接.docx"
+    mirror = PKG / "02_Harness系统镜像" / "zhixun-engine-linux-amd64.tar"
+    if not docx_path.exists():
+        problems.append("规则 35 的网盘链接文档 (docx) 缺失")
+    elif mirror.exists():
+        digest = hashlib.sha256(mirror.read_bytes()).hexdigest()
+        text = _docx_text(docx_path)
+        if digest not in text:
+            problems.append("网盘链接 docx 没有携带镜像的真实 SHA256")
+        if str(mirror.stat().st_size) not in text:
+            problems.append("网盘链接 docx 没有携带镜像的真实大小")
 
     # The source package must not carry the hidden test set or a key.
     zip_path = PKG / "06_源码与依赖" / "智训引擎-源码包-v10.zip"

@@ -88,8 +88,26 @@ RUNTIME_FILES = (
     "contest_submission.py", # the participant's module
     "README.md",
     "LICENSE",
-    "MANIFEST.json",
 )
+
+# The repository-wide ``MANIFEST.json`` must **not** travel in the image.
+#
+# It is the inventory of the *repository* - 500+ files, most of which are
+# not in the image at all (the research packages, the tests, the docs,
+# the experiment records).  Shipping it puts a 80 KB file in the runtime
+# that describes nothing the runtime contains.
+#
+# Worse, it is **circular**.  The manifest lists the documents that quote
+# the image's SHA256, and the image's SHA256 depends on the bytes of the
+# manifest that is inside the image.  So writing the digest into the
+# documents changes the manifest, which changes the image, which changes
+# the digest.  The value can never settle.
+#
+# The image therefore carries its **own** manifest, generated from the
+# files that are actually going into it.  It is a truthful inventory of
+# the runtime, it has no cycle, and the repository's manifest keeps
+# describing the repository.
+IMAGE_MANIFEST = "MANIFEST.json"
 
 # Build-time tools that must not travel inside the runtime image.  The
 # image is the *runtime* of the submission: it runs the participant's
@@ -470,6 +488,41 @@ def _collect_project() -> list:
     return items
 
 
+def _image_manifest(items: list) -> bytes:
+    """The image's own manifest: an inventory of the runtime, not of the repo.
+
+    It answers the question a reviewer actually asks of an image - *what
+    is in it?* - and it does so without the circular dependency that the
+    repository's manifest would create (see ``IMAGE_MANIFEST``).
+
+    The digests are over the **exact bytes** that go into the layer, so
+    the manifest can be checked against the archive itself.
+    """
+    files = {}
+    total = 0
+    for path, relative in sorted(items, key=lambda pair: pair[1]):
+        data = path.read_bytes()
+        files[relative] = {
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        }
+        total += len(data)
+    manifest = {
+        "name": "zhixun-engine-b",
+        "scope": "the runtime image (/app), not the repository",
+        "contains_model_weights": False,
+        "total_bytes": total,
+        "file_count": len(files),
+        "entry_point": "python3 /app/harness.py",
+        "note": "Weights are intentionally absent; the harness regenerates "
+                "them from the data package at evaluation time. This "
+                "manifest describes the files inside the image only.",
+        "files": files,
+    }
+    return (json.dumps(manifest, ensure_ascii=False, indent=2)
+            + "\n").encode("utf-8")
+
+
 # The names that must not appear at the top level of ``/app``.  A package
 # with one of these names shadows the SDK entry point of the same name, and
 # the platform's inspection resolves the package rather than the module.
@@ -528,9 +581,13 @@ def build_layer(project_items: list, workdir: str) -> bytes:
     # artefact) and ``/workspace`` (the round's writable area).
     mount_points = ("app", "data", "out", "previous", "state", "model",
                     "workspace", "tmp")
+    # The image carries its own manifest, describing the runtime rather
+    # than the repository (see ``IMAGE_MANIFEST``).
+    manifest = _image_manifest(project_items)
     with tarfile.open(fileobj=buffer, mode="w", format=tarfile.PAX_FORMAT) as archive:
         for name in mount_points:
             _tar_add_dir(archive, name, mtime=mtime)
+        _tar_add_bytes(archive, "app/" + IMAGE_MANIFEST, manifest, mtime=mtime)
         for path, relative in project_items:
             data = path.read_bytes()
             _tar_add_bytes(archive, "app/" + relative, data, mtime=mtime)

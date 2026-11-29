@@ -1,8 +1,8 @@
 {
   "name": "zhixun-engine-b",
   "contains_model_weights": false,
-  "total_bytes": 10631038,
-  "file_count": 510,
+  "total_bytes": 10660564,
+  "file_count": 514,
   "note": "Weights are intentionally absent; the harness regenerates them from the data package at evaluation time.",
   "digest_form": "sha256 over the canonical form of the file (LF line endings, binary payloads untouched), so the digest and the recorded size are the same on every platform.",
   "files": {
@@ -547,8 +547,8 @@
       "sha256": "cd82dec30ba59084facebd8febc332c4d62df683b66a21abfd65052594c0f1ba"
     },
     "docs/HARNESS_INTEGRATION_RECORD.md": {
-      "bytes": 28573,
-      "sha256": "185dd4d19806cb0d9a7d72e7d3a12c9774ab2abb127d2376c3d6caa5a6590df4"
+      "bytes": 28574,
+      "sha256": "dbc232b89405ff2689d2cdf3bccc47fde8d104cd7715b6f7a1ef930c92fce02d"
     },
     "docs/INDUSTRIAL_CPU_CHECK.md": {
       "bytes": 7313,
@@ -644,7 +644,7 @@
     },
     "docs/作品文档.md": {
       "bytes": 13969,
-      "sha256": "7d9ee658ab3fc863dacda037c8abfc2bcb2436fd6684e785198abf45bf53470b"
+      "sha256": "34d3e144a047b19b998acc8e9d039cd97bf9c363a79a2f949c118807d3cb6870"
     },
     "docs/实验计划.md": {
       "bytes": 3588,
@@ -652,15 +652,15 @@
     },
     "docs/平台提交表单填写指南.md": {
       "bytes": 25676,
-      "sha256": "f670255f5cae6da7b3af0730d2f6a35d412cff01488c3138669da9c67d77cdaa"
+      "sha256": "974f2a2039a2d56cda2527968346319db025462e3eee5dd809becc0fc0e88f3d"
     },
     "docs/平台正式评测复盘_48分根因.md": {
       "bytes": 14856,
       "sha256": "b7c7d4a8860954500dc6fd5a7caf2a71271f02516f80b5c000e33900b4454f1f"
     },
     "docs/平台规则与评分要点_20261124.md": {
-      "bytes": 6623,
-      "sha256": "171caa9de678a3011caad93d933b8c9969d065cf8f2bd4662ea6ed29a50b581a"
+      "bytes": 6875,
+      "sha256": "6b3b64399186a7a415a6788d57c03032a2eb6018e41301db397707a53df5f932"
     },
     "docs/平台评测修复说明_v10.md": {
       "bytes": 17902,
@@ -684,7 +684,7 @@
     },
     "docs/最新技术成果与技术总览.md": {
       "bytes": 35676,
-      "sha256": "4a1f3999795dc35a1361dff482c9136104b26dfa22be6a7ff9e5e01a2c41e5b6"
+      "sha256": "7dc3f765702171a8d8d219989dde406038587759f45394d7df3c229b10af3f9f"
     },
     "docs/来源声明.md": {
       "bytes": 4989,
@@ -693,6 +693,10 @@
     "docs/演示视频脚本.md": {
       "bytes": 6844,
       "sha256": "f5930f4847a2b190154cd21bbbfbdec82992e439c1e300f40cd389fa16766c50"
+    },
+    "docs/百度网盘链接_上传与填写指引.md": {
+      "bytes": 8107,
+      "sha256": "0765e81762bd12703ff21edf96c0cf1dbb36c1588c91d08d0f259e788e022f8a"
     },
     "docs/答辩PPT配图索引.md": {
       "bytes": 7208,
@@ -704,7 +708,7 @@
     },
     "docs/系统运行说明文档_正文.md": {
       "bytes": 11476,
-      "sha256": "61bd81a9fc67a886e4d3ccba799f42d5f8a6c65efd72cb80009e2919e7ab067e"
+      "sha256": "76644fb20b6c407cf9411085b981281d1c8d39a2557c1104bc03e4062a11da3e"
     },
     "docs/训练凭证.md": {
       "bytes": 16450,
@@ -1674,6 +1678,10 @@
       "bytes": 9214,
       "sha256": "ad2904cfaf8ab80d2ea704c810a1368720777472fc45b1771ade106f532865a2"
     },
+    "tests/test_netdisk_document.py": {
+      "bytes": 4293,
+      "sha256": "4efd59b2a0c669019c5204e2328a36061ecef0cf8eeefe0dc6c087a3b9f38833"
+    },
     "tests/test_netdisk_link_consistency.py": {
       "bytes": 2924,
       "sha256": "b84ae7fc77d517885d8152924d271b9c3a52d7e2fc0e3aea8d14da9fd081b1df"
@@ -1731,8 +1739,8 @@
       "sha256": "e7faca563b351c767a7582bfe3d7984f1d21721ebb9a43faf8c4a9cf6ac907d9"
     },
     "tools/build_docker_image.py": {
-      "bytes": 50716,
-      "sha256": "dcbb786886fd01d27d64653cd7e0b7ec85ae5ec28a093a7693dc706eccb973e0"
+      "bytes": 53275,
+      "sha256": "d3ec672c3bbe3c594b72e527f96f9d46b16076a46a2667fec6ff25e028f83bdd"
     },
     "tools/build_experiment_record_pdf.py": {
       "bytes": 1534,
@@ -1745,6 +1753,10 @@
     "tools/build_github_repo.py": {
       "bytes": 18313,
       "sha256": "2d9597fb5679279240dc04eb85f0e6437c8292b3733468dbf3cb9742beda63cc"
+    },
+    "tools/build_netdisk_link_docx.py": {
+      "bytes": 8313,
+      "sha256": "21de1606e9473f5764aa1d18159627237175207263b4d850b8baf1a6f3e670fc"
     },
     "tools/build_ppt_figures.py": {
       "bytes": 47136,
@@ -1760,7 +1772,7 @@
     },
     "tools/build_works_document.py": {
       "bytes": 4170,
-      "sha256": "41e9a82ce5d1476aa39d6f50492de11fed47ebcf5acda413a1dca9a109c09933"
+      "sha256": "2911ada58046c5fc4fc4293160cfe5f01b86ac13456d3102bc3fdbbba868ac0b"
     },
     "tools/check_env.py": {
       "bytes": 5320,
@@ -1795,8 +1807,8 @@
       "sha256": "13be5d00057db5721a1c19d73413a4bd9c294d867a675fd93037e000d7cc0cc4"
     },
     "tools/check_submission_package.py": {
-      "bytes": 6368,
-      "sha256": "8429a1fde319e4afc75c3d7d6821cb61c5fb9983f522cd669e602c094b57000f"
+      "bytes": 7949,
+      "sha256": "3a59bdc1e191caa761f768ef0aaedc147bf6742f38fdd2bebbd70e9358f72f55"
     },
     "tools/choose_profile_b_target.py": {
       "bytes": 5490,
@@ -1914,9 +1926,13 @@
       "bytes": 10904,
       "sha256": "47140ff6564374fc7e5bb37f61c864d94a086f81ed8ec93a34d974aebec7ae84"
     },
+    "tools/sync_image_digest.py": {
+      "bytes": 3800,
+      "sha256": "2f6eb7bf066850caf20ea47c03a31d2a1b0ff59ca1bc8124d64deb84ba88ed02"
+    },
     "tools/sync_package_docs.py": {
-      "bytes": 2383,
-      "sha256": "34cf66142ee0d40ae5a130e2553ffed925bfcb598dd5ea10b846ceb3f8a23770"
+      "bytes": 2506,
+      "sha256": "1b9fe235bccd7cd8c65171934cc5b3f909879249373f5721e39489afb1b6456a"
     },
     "tools/sync_package_sizes.py": {
       "bytes": 6714,
@@ -1987,8 +2003,8 @@
       "sha256": "28c1457550a4e04c3cbf4b19f9231f11cc1456d44bd2ded2bbd15c875fcdb799"
     },
     "tools/write_image_checksum.py": {
-      "bytes": 1324,
-      "sha256": "682ecea81e0912f30907a35d06246df0a2da13423b168fc17991a3083ff33dc7"
+      "bytes": 1821,
+      "sha256": "a899844eb91627f572b4019fd234666e4eab682030097e4d29134ce1159a64b7"
     },
     "tracks/__init__.py": {
       "bytes": 0,
@@ -2040,7 +2056,7 @@
     },
     "基岩智序-完整调试过程.md": {
       "bytes": 42240,
-      "sha256": "5377a36076d8d2f1f6ecc3ef7a90b3ebd6cac39e22d93bf9569887a4eab99072"
+      "sha256": "ffbde45fe0f1635c384cc08942392c5ee531731d61446871f704bdb4518634ad"
     },
     "智训引擎-系统总思路.md": {
       "bytes": 19973,

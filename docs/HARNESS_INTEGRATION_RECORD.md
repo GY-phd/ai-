@@ -24,7 +24,7 @@
 
 | 文件 | 大小 | SHA256 |
 | --- | --- | --- |
-| `zhixun-engine-linux-amd64.tar` | 174.3 MiB | `d8b50ba5040b052cacbac3089bbf1f141c7131220ab45758ae064de5c3dc740f` |
+| `zhixun-engine-linux-amd64.tar` | 174.31 MiB | `63aaddc737b9f1cbe992a954de78b75b7452c0146f8f11aa540af96ffb802dfb` |
 | `zhixun-engine-linux-amd64.tar.sha256` | 校验和旁挂文件 | — |
 
 > ⚠️ **2026-11-28 重建记录（重要）。**
@@ -438,8 +438,8 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 ## 8. 平台操作步骤
 
 1. 在 `https://rsi-index.115.zone/#submissions` 上传
-   `zhixun-engine-linux-amd64.tar`（174.30 MiB 的**未压缩** tar，不要打包成 zip）。
-   SHA256：`d8b50ba5040b052cacbac3089bbf1f141c7131220ab45758ae064de5c3dc740f`。
+   `zhixun-engine-linux-amd64.tar`（174.31 MiB 的**未压缩** tar，不要打包成 zip）。
+   SHA256：`63aaddc737b9f1cbe992a954de78b75b7452c0146f8f11aa540af96ffb802dfb`。
    > **必须上传新包**：当前这一版带上了 **v10** 的两处 C 方向根因修复 ——
    > 判决与证伪器改读全量主指标（切片降级为只记录）、以及输出层仿射校准
    > （抬高漂移流的「最差阶段」底线）；epoch 预算 42–74。
