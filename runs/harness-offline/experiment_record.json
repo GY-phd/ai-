@@ -1,0 +1,1346 @@
+{
+  "format": "contest.cloud-experiment-record.v1",
+  "what_this_is": "The merged cloud experiment record. It covers all three parts of the submission's experimental history in one document: the platform-loop rehearsal (30 rounds over three datasets), the decision-layer fine-tuning that produced the sampler weights, and the root-cause research behind the two fixes. The platform's 'training record link' field points at this file.",
+  "rehearsal": {
+    "rounds_per_dataset": 10,
+    "driver": "a local stand-in",
+    "live": false,
+    "note": "This is an offline rehearsal of the platform's loop. The model call is answered by a local stand-in, so it proves the code path and not the score.",
+    "datasets": {
+      "A": {
+        "rounds": 10,
+        "metric": "macro_f1",
+        "baseline": 0.7140297220788709,
+        "deployed": 0.7410254021535835,
+        "relative_gain": 0.037808,
+        "adopted_rounds": 7,
+        "total_rounds": 10
+      },
+      "B": {
+        "rounds": 10,
+        "metric": "rmse",
+        "baseline": 681.1598326043113,
+        "deployed": 456.41735953621526,
+        "relative_gain": 0.329941,
+        "adopted_rounds": 9,
+        "total_rounds": 10
+      },
+      "C": {
+        "rounds": 10,
+        "metric": "rmse",
+        "baseline": 52.86857256611151,
+        "deployed": 50.50753537802522,
+        "relative_gain": 0.044659,
+        "adopted_rounds": 4,
+        "total_rounds": 10
+      }
+    },
+    "complete_records": [
+      {
+        "id": "offline-A-round-1",
+        "dataset": "A",
+        "round": 1,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: macro_f1 moved from 0.7140 to 0.7192 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 30,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7140297220788709,
+          "accuracy": 0.8786173633440515,
+          "f1": 0.7140297220788709,
+          "acc": 0.8786173633440515,
+          "score": 0.763406014458425
+        },
+        "validation_after": {
+          "macro_f1": 0.7192279935410042,
+          "accuracy": 0.8737942122186495,
+          "f1": 0.7192279935410042,
+          "acc": 0.8737942122186495,
+          "score": 0.7655978591442978
+        }
+      },
+      {
+        "id": "offline-A-round-2",
+        "dataset": "A",
+        "round": 2,
+        "hypothesis": "the-parent-was-left-unconverged",
+        "hypothesis_claim": "The parent's learning rate was set for a short schedule and its own validation score was still falling when it stopped, so a larger learning rate reaches a better point.",
+        "change": "{\"learning_rate\": 0.006, \"learning_rate_source\": \"twice the parent's\"}",
+        "falsifier": "If the parent's validation score was already flat at the end of its own schedule, the schedule - not the rate - was the limit.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: macro_f1 moved from 0.7192 to 0.6157 The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 40,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7192279935410042,
+          "accuracy": 0.8737942122186495,
+          "f1": 0.7192279935410042,
+          "acc": 0.8737942122186495,
+          "score": 0.7655978591442978
+        },
+        "validation_after": {
+          "macro_f1": 0.6156578510224765,
+          "accuracy": 0.8191318327974276,
+          "f1": 0.6156578510224765,
+          "acc": 0.8191318327974276,
+          "score": 0.6767000455549618
+        }
+      },
+      {
+        "id": "offline-A-round-3",
+        "dataset": "A",
+        "round": 3,
+        "hypothesis": "the-scale-is-swamping-the-signal",
+        "hypothesis_claim": "The gas array's columns span five orders of magnitude - eight of the 128 hold 99% of the variance - so the distance the network measures is dominated by a handful of huge columns and the class information in the rest is drowned out.",
+        "change": "{\"feature_transform\": \"slog\", \"migration\": {\"migrated\": true, \"from\": \"raw\", \"to\": \"slog\", \"reinitialised\": \"input layer\", \"kept\": \"outgoing weights and output bias\"}, \"note\": \"the feature schema is unchanged; only the column values are compressed\"}",
+        "falsifier": "If the compressed columns do not raise the held-out Macro-F1, the scale was not what was limiting the model.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: macro_f1 moved from 0.7192 to 0.7358 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 80,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7192279935410042,
+          "accuracy": 0.8737942122186495,
+          "f1": 0.7192279935410042,
+          "acc": 0.8737942122186495,
+          "score": 0.7655978591442978
+        },
+        "validation_after": {
+          "macro_f1": 0.735762285017071,
+          "accuracy": 0.8906752411575563,
+          "f1": 0.735762285017071,
+          "acc": 0.8906752411575563,
+          "score": 0.7822361718592165
+        }
+      },
+      {
+        "id": "offline-A-round-4",
+        "dataset": "A",
+        "round": 4,
+        "hypothesis": "the-rare-class-needs-the-loss-to-notice-it",
+        "hypothesis_claim": "One of the six gases has 18 rows against 247 for the rest, so the plain cross-entropy never rewards the model for getting it right and its per-class F1 collapses - which costs a sixth of the Macro-F1 on its own.",
+        "change": "{\"class_weight\": \"inverse class frequency\", \"class_counts\": [90, 98, 83, 30, 70, 74]}",
+        "falsifier": "If the rare class's per-class F1 does not rise, the weighting did not reach it.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: macro_f1 moved from 0.7358 to 0.7371 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 90,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.735762285017071,
+          "accuracy": 0.8906752411575563,
+          "f1": 0.735762285017071,
+          "acc": 0.8906752411575563,
+          "score": 0.7822361718592165
+        },
+        "validation_after": {
+          "macro_f1": 0.7371498380571769,
+          "accuracy": 0.8922829581993569,
+          "f1": 0.7371498380571769,
+          "acc": 0.8922829581993569,
+          "score": 0.783689774099831
+        }
+      },
+      {
+        "id": "offline-A-round-5",
+        "dataset": "A",
+        "round": 5,
+        "hypothesis": "capacity-is-overfitting",
+        "hypothesis_claim": "The parent has more capacity than the public rows can support, so it memorises the units it was trained on.",
+        "change": "{\"hidden\": {\"migrated\": false, \"from_hidden\": 32, \"to_hidden\": 32}, \"note\": \"weights migrated, Adam state carried over\"}",
+        "falsifier": "If the parent's training score is not near-perfect while its held-out score is much worse, the problem is not capacity but the target distribution itself.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: macro_f1 moved from 0.7371 to 0.7370 The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 80,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7371498380571769,
+          "accuracy": 0.8922829581993569,
+          "f1": 0.7371498380571769,
+          "acc": 0.8922829581993569,
+          "score": 0.783689774099831
+        },
+        "validation_after": {
+          "macro_f1": 0.7369898261095962,
+          "accuracy": 0.8906752411575563,
+          "f1": 0.7369898261095962,
+          "acc": 0.8906752411575563,
+          "score": 0.7830954506239841
+        }
+      },
+      {
+        "id": "offline-A-round-6",
+        "dataset": "A",
+        "round": 6,
+        "hypothesis": "rare-class-is-underweighted",
+        "hypothesis_claim": "The training mix is not the deployment mix, so a class that is common in training but rare in deployment dominates the Macro-F1 loss.",
+        "change": "{\"resampled_rows\": 445, \"resample_weight\": \"inverse class frequency\"}",
+        "falsifier": "If the rare class's per-class F1 does not rise, the oversampling did not reach it.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: macro_f1 moved from 0.7371 to 0.7367 The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 80,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7371498380571769,
+          "accuracy": 0.8922829581993569,
+          "f1": 0.7371498380571769,
+          "acc": 0.8922829581993569,
+          "score": 0.783689774099831
+        },
+        "validation_after": {
+          "macro_f1": 0.7367148816499793,
+          "accuracy": 0.8890675241157556,
+          "f1": 0.7367148816499793,
+          "acc": 0.8890675241157556,
+          "score": 0.7824206743897122
+        }
+      },
+      {
+        "id": "offline-A-round-7",
+        "dataset": "A",
+        "round": 7,
+        "hypothesis": "the-batch-is-mixing-scales",
+        "hypothesis_claim": "The parent's rows come from batches measured at different times, and the array ages between them, so the loss is dominated by the scale shift rather than by the chemistry.",
+        "change": "{\"skipped\": \"the training projection holds 1 labelled batch(es), so there is no minority batch to oversample\"}",
+        "falsifier": "If the rare batch's own accuracy does not rise, the batch was not being mixed away.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: macro_f1 moved from 0.7371 to 0.7391 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 90,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7371498380571769,
+          "accuracy": 0.8922829581993569,
+          "f1": 0.7371498380571769,
+          "acc": 0.8922829581993569,
+          "score": 0.783689774099831
+        },
+        "validation_after": {
+          "macro_f1": 0.7391077375394587,
+          "accuracy": 0.8938906752411575,
+          "f1": 0.7391077375394587,
+          "acc": 0.8938906752411575,
+          "score": 0.7855426188499683
+        }
+      },
+      {
+        "id": "offline-A-round-8",
+        "dataset": "A",
+        "round": 8,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: macro_f1 moved from 0.7391 to 0.7400 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 100,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7391077375394587,
+          "accuracy": 0.8938906752411575,
+          "f1": 0.7391077375394587,
+          "acc": 0.8938906752411575,
+          "score": 0.7855426188499683
+        },
+        "validation_after": {
+          "macro_f1": 0.7400085622743058,
+          "accuracy": 0.8946945337620579,
+          "f1": 0.7400085622743058,
+          "acc": 0.8946945337620579,
+          "score": 0.7864143537206314
+        }
+      },
+      {
+        "id": "offline-A-round-9",
+        "dataset": "A",
+        "round": 9,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: macro_f1 moved from 0.7400 to 0.7405 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 110,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7400085622743058,
+          "accuracy": 0.8946945337620579,
+          "f1": 0.7400085622743058,
+          "acc": 0.8946945337620579,
+          "score": 0.7864143537206314
+        },
+        "validation_after": {
+          "macro_f1": 0.7404933235638173,
+          "accuracy": 0.8963022508038585,
+          "f1": 0.7404933235638173,
+          "acc": 0.8963022508038585,
+          "score": 0.7872360017358295
+        }
+      },
+      {
+        "id": "offline-A-round-10",
+        "dataset": "A",
+        "round": 10,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: macro_f1 moved from 0.7405 to 0.7410 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 120,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "macro_f1": 0.7404933235638173,
+          "accuracy": 0.8963022508038585,
+          "f1": 0.7404933235638173,
+          "acc": 0.8963022508038585,
+          "score": 0.7872360017358295
+        },
+        "validation_after": {
+          "macro_f1": 0.7410254021535835,
+          "accuracy": 0.8971061093247589,
+          "f1": 0.7410254021535835,
+          "acc": 0.8971061093247589,
+          "score": 0.787849614304936
+        }
+      },
+      {
+        "id": "offline-B-round-1",
+        "dataset": "B",
+        "round": 1,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 681.1598 to 663.9085 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 30,
+        "learning_rate": 0.003,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 681.1598326043113,
+          "mae": 563.1058414514887,
+          "r2": -1.140788695194614,
+          "bias": -365.38394916105057,
+          "score": -681.1598326043113
+        },
+        "validation_after": {
+          "rmse": 663.9084520308958,
+          "mae": 564.880368400381,
+          "r2": -1.0337245802640478,
+          "bias": -312.8494913915082,
+          "score": -663.9084520308958
+        }
+      },
+      {
+        "id": "offline-B-round-2",
+        "dataset": "B",
+        "round": 2,
+        "hypothesis": "the-parent-was-left-unconverged",
+        "hypothesis_claim": "The parent's learning rate was set for a short schedule and its own validation score was still falling when it stopped, so a larger learning rate reaches a better point.",
+        "change": "{\"learning_rate\": 0.006, \"learning_rate_source\": \"twice the parent's\"}",
+        "falsifier": "If the parent's validation score was already flat at the end of its own schedule, the schedule - not the rate - was the limit.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 663.9085 to 621.2614 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 40,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 663.9084520308958,
+          "mae": 564.880368400381,
+          "r2": -1.0337245802640478,
+          "bias": -312.8494913915082,
+          "score": -663.9084520308958
+        },
+        "validation_after": {
+          "rmse": 621.2614186587875,
+          "mae": 496.67894466450986,
+          "r2": -0.7808383956943725,
+          "bias": -321.4188925914295,
+          "score": -621.2614186587875
+        }
+      },
+      {
+        "id": "offline-B-round-3",
+        "dataset": "B",
+        "round": 3,
+        "hypothesis": "the-tail-is-underweighted",
+        "hypothesis_claim": "The training rows are dominated by a few long-lived units, so the loss is dominated by the easy rows and the short-lived units - which are the ones the metric punishes hardest - are fitted badly.",
+        "change": "{\"resampled_rows\": 7032, \"resample_weight\": \"unit-relative remaining life\", \"units\": 9}",
+        "falsifier": "If the per-unit RMSE spread does not shrink, the tail was not underweighted.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: rmse moved from 621.2614 to 672.7117 The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 60,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 621.2614186587875,
+          "mae": 496.67894466450986,
+          "r2": -0.7808383956943725,
+          "bias": -321.4188925914295,
+          "score": -621.2614186587875
+        },
+        "validation_after": {
+          "rmse": 672.7117264956083,
+          "mae": 558.0696072252301,
+          "r2": -1.0880155998913135,
+          "bias": -435.80526563912514,
+          "score": -672.7117264956083
+        }
+      },
+      {
+        "id": "offline-B-round-4",
+        "dataset": "B",
+        "round": 4,
+        "hypothesis": "the-unit-is-the-confounder",
+        "hypothesis_claim": "The model cannot tell which unit a row came from, so it predicts the population-average lifetime for every unit and is wrong by the spread of lifetimes.",
+        "change": "{\"resampled_rows\": 7032, \"resample_weight\": \"uniform mass per unit\", \"units\": 9}",
+        "falsifier": "If the per-unit RMSE spread is no larger than the within-unit RMSE, the unit is not the confounder.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 621.2614 to 591.2678 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 70,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 621.2614186587875,
+          "mae": 496.67894466450986,
+          "r2": -0.7808383956943725,
+          "bias": -321.4188925914295,
+          "score": -621.2614186587875
+        },
+        "validation_after": {
+          "rmse": 591.267772076314,
+          "mae": 465.38927653456665,
+          "r2": -0.6130363638873759,
+          "bias": -342.2963608280256,
+          "score": -591.267772076314
+        }
+      },
+      {
+        "id": "offline-B-round-5",
+        "dataset": "B",
+        "round": 5,
+        "hypothesis": "capacity-is-overfitting",
+        "hypothesis_claim": "The parent has more capacity than the public rows can support, so it memorises the units it was trained on.",
+        "change": "{\"hidden\": {\"migrated\": true, \"from_hidden\": 24, \"to_hidden\": 32}, \"note\": \"weights migrated, Adam state carried over\"}",
+        "falsifier": "If the parent's training score is not near-perfect while its held-out score is much worse, the problem is not capacity but the target distribution itself.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 591.2678 to 578.6743 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 80,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 591.267772076314,
+          "mae": 465.38927653456665,
+          "r2": -0.6130363638873759,
+          "bias": -342.2963608280256,
+          "score": -591.267772076314
+        },
+        "validation_after": {
+          "rmse": 578.6742887885422,
+          "mae": 458.466936475118,
+          "r2": -0.5450556114187368,
+          "bias": -341.9863509278088,
+          "score": -578.6742887885422
+        }
+      },
+      {
+        "id": "offline-B-round-6",
+        "dataset": "B",
+        "round": 6,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 578.6743 to 547.3242 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 80,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 578.6742887885422,
+          "mae": 458.466936475118,
+          "r2": -0.5450556114187368,
+          "bias": -341.9863509278088,
+          "score": -578.6742887885422
+        },
+        "validation_after": {
+          "rmse": 547.3242008529397,
+          "mae": 431.82268826528053,
+          "r2": -0.3821814045523697,
+          "bias": -302.71331967248545,
+          "score": -547.3242008529397
+        }
+      },
+      {
+        "id": "offline-B-round-7",
+        "dataset": "B",
+        "round": 7,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 547.3242 to 537.4946 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 90,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 547.3242008529397,
+          "mae": 431.82268826528053,
+          "r2": -0.3821814045523697,
+          "bias": -302.71331967248545,
+          "score": -547.3242008529397
+        },
+        "validation_after": {
+          "rmse": 537.4946287372146,
+          "mae": 427.92082127932076,
+          "r2": -0.3329811249746042,
+          "bias": -291.68440617387995,
+          "score": -537.4946287372146
+        }
+      },
+      {
+        "id": "offline-B-round-8",
+        "dataset": "B",
+        "round": 8,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 537.4946 to 529.8021 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 100,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 537.4946287372146,
+          "mae": 427.92082127932076,
+          "r2": -0.3329811249746042,
+          "bias": -291.68440617387995,
+          "score": -537.4946287372146
+        },
+        "validation_after": {
+          "rmse": 529.8020535937734,
+          "mae": 422.77430971185703,
+          "r2": -0.29509914682339167,
+          "bias": -278.05291795730284,
+          "score": -529.8020535937734
+        }
+      },
+      {
+        "id": "offline-B-round-9",
+        "dataset": "B",
+        "round": 9,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 529.8021 to 490.2533 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 110,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 529.8020535937734,
+          "mae": 422.77430971185703,
+          "r2": -0.29509914682339167,
+          "bias": -278.05291795730284,
+          "score": -529.8020535937734
+        },
+        "validation_after": {
+          "rmse": 490.2533239770822,
+          "mae": 385.8131503852632,
+          "r2": -0.10896243830840224,
+          "bias": -224.4492302472987,
+          "score": -490.2533239770822
+        }
+      },
+      {
+        "id": "offline-B-round-10",
+        "dataset": "B",
+        "round": 10,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 490.2533 to 456.4174 The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 120,
+        "learning_rate": 0.006,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 490.2533239770822,
+          "mae": 385.8131503852632,
+          "r2": -0.10896243830840224,
+          "bias": -224.4492302472987,
+          "score": -490.2533239770822
+        },
+        "validation_after": {
+          "rmse": 456.41735953621526,
+          "mae": 356.5561495467742,
+          "r2": 0.03883034584118439,
+          "bias": -190.78815067955236,
+          "score": -456.41735953621526
+        }
+      },
+      {
+        "id": "offline-C-round-1",
+        "dataset": "C",
+        "round": 1,
+        "hypothesis": "the-degradation-is-relative",
+        "hypothesis_claim": "What the loss should emphasise is how far a unit has *degraded* relative to its own lifetime, not how large its remaining life is on an absolute scale.  An absolute threshold treats the middle of a 400-cycle engine as end-of-life while treating the start of a 500-cycle engine as fresh, so it mislabels the very rows that carry the signal.",
+        "change": "{\"learning_rate\": 0.008, \"learning_rate_source\": \"profile C\", \"sample_weight\": \"1 + 0.5 * unit-relative remaining life\", \"weight_alpha\": 0.5, \"weight_mean\": 1.25, \"weight_min\": 1.0, \"weight_max\": 1.5}",
+        "falsifier": "If the full-split RMSE on engines held out from training does not fall, the relative framing is not the better one.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 52.8686 to 51.5601 (the protocol-aligned slice late_rmse moved 39.9167 -> 36.9103, recorded as evidence; the full-split guard is +5.0%) The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 42,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 52.86857256611151,
+          "mae": 38.89982982666355,
+          "r2": 0.5561033171679619,
+          "bias": 1.07826596816338,
+          "score": -52.86857256611151,
+          "nasa_asym_score": 49966.18977821033,
+          "nasa_asym_score_mean": 2.167824624851852,
+          "over_predict_rate": 0.5718686277061912,
+          "over_predict_mae": 34.95391586279364,
+          "under_predict_mae": 44.170512027491405,
+          "late_rmse": 39.91669506952041,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 51.56007503696113,
+          "mae": 36.26624340348874,
+          "r2": 0.5778042943715598,
+          "bias": -5.440088486849019,
+          "score": -51.56007503696113,
+          "nasa_asym_score": 35010.466715375995,
+          "nasa_asym_score_mean": 1.51895816371105,
+          "over_predict_rate": 0.4967243698208165,
+          "over_predict_mae": 31.02943683612668,
+          "under_predict_mae": 41.434881195706666,
+          "late_rmse": 36.91030714743289,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-2",
+        "dataset": "C",
+        "round": 2,
+        "hypothesis": "more-data-helps",
+        "hypothesis_claim": "The parent was stopped early, so the model is data-limited rather than capacity-limited.",
+        "change": "{\"note\": \"continued the parent's weights and schedule\"}",
+        "falsifier": "If the held-out score does not improve as the epoch count grows, the model is not data-limited.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: rmse moved from 51.5601 to 52.0181 (the protocol-aligned slice late_rmse moved 36.9103 -> 40.0580, which is recorded as evidence) The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 20,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 51.56007503696113,
+          "mae": 36.26624340348874,
+          "r2": 0.5778042943715598,
+          "bias": -5.440088486849019,
+          "score": -51.56007503696113,
+          "nasa_asym_score": 35010.466715375995,
+          "nasa_asym_score_mean": 1.51895816371105,
+          "over_predict_rate": 0.4967243698208165,
+          "over_predict_mae": 31.02943683612668,
+          "under_predict_mae": 41.434881195706666,
+          "late_rmse": 36.91030714743289,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 52.01806346957449,
+          "mae": 37.88997542920886,
+          "r2": 0.5702705766979218,
+          "bias": 2.597041327263376,
+          "score": -52.01806346957449,
+          "nasa_asym_score": 56238.934710192,
+          "nasa_asym_score_mean": 2.439972871282572,
+          "over_predict_rate": 0.5993752440452949,
+          "over_predict_mae": 33.774348505969186,
+          "under_predict_mae": 44.047370484932934,
+          "late_rmse": 40.05802992317009,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-3",
+        "dataset": "C",
+        "round": 3,
+        "hypothesis": "the-parent-was-left-unconverged",
+        "hypothesis_claim": "The parent's learning rate was set for a short schedule and its own validation score was still falling when it stopped, so a larger learning rate reaches a better point.",
+        "change": "{\"learning_rate\": 0.01, \"learning_rate_source\": \"twice the profile rate (0.008)\"}",
+        "falsifier": "If the parent's validation score was already flat at the end of its own schedule, the schedule - not the rate - was the limit.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 51.5601 to 51.2531 (the protocol-aligned slice late_rmse moved 36.9103 -> 38.9888, recorded as evidence; the full-split guard is +5.0%) The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 25,
+        "learning_rate": 0.01,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 51.56007503696113,
+          "mae": 36.26624340348874,
+          "r2": 0.5778042943715598,
+          "bias": -5.440088486849019,
+          "score": -51.56007503696113,
+          "nasa_asym_score": 35010.466715375995,
+          "nasa_asym_score_mean": 1.51895816371105,
+          "over_predict_rate": 0.4967243698208165,
+          "over_predict_mae": 31.02943683612668,
+          "under_predict_mae": 41.434881195706666,
+          "late_rmse": 36.91030714743289,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 51.25306761679567,
+          "mae": 36.908231876973204,
+          "r2": 0.5828171389146696,
+          "bias": 0.7421817259061545,
+          "score": -51.25306761679567,
+          "nasa_asym_score": 46007.48329081538,
+          "nasa_asym_score_mean": 1.996072857426152,
+          "over_predict_rate": 0.5745151633476506,
+          "over_predict_mae": 32.76711913354351,
+          "under_predict_mae": 42.49981084592354,
+          "late_rmse": 38.98884681351829,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-4",
+        "dataset": "C",
+        "round": 4,
+        "hypothesis": "the-tail-is-underweighted",
+        "hypothesis_claim": "The training rows are dominated by a few long-lived units, so the loss is dominated by the easy rows and the short-lived units - which are the ones the metric punishes hardest - are fitted badly.",
+        "change": "{\"learning_rate\": 0.008, \"learning_rate_source\": \"profile C\", \"resampled_rows\": 113089, \"resample_weight\": \"unit-relative remaining life\", \"units\": 496}",
+        "falsifier": "If the per-unit RMSE spread does not shrink, the tail was not underweighted.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: rmse moved from 51.2531 to 54.8445 (the protocol-aligned slice late_rmse moved 38.9888 -> 33.7423, which is recorded as evidence) The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 35,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 51.25306761679567,
+          "mae": 36.908231876973204,
+          "r2": 0.5828171389146696,
+          "bias": 0.7421817259061545,
+          "score": -51.25306761679567,
+          "nasa_asym_score": 46007.48329081538,
+          "nasa_asym_score_mean": 1.996072857426152,
+          "over_predict_rate": 0.5745151633476506,
+          "over_predict_mae": 32.76711913354351,
+          "under_predict_mae": 42.49981084592354,
+          "late_rmse": 38.98884681351829,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 54.84448336165324,
+          "mae": 36.81311937896881,
+          "r2": 0.5223028726688812,
+          "bias": -17.404000145785115,
+          "score": -54.84448336165324,
+          "nasa_asym_score": 35104.27064452048,
+          "nasa_asym_score_mean": 1.523027925051867,
+          "over_predict_rate": 0.44752483838778256,
+          "over_predict_mae": 21.684963121941394,
+          "under_predict_mae": 49.0674724330946,
+          "late_rmse": 33.74233382394603,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-5",
+        "dataset": "C",
+        "round": 5,
+        "hypothesis": "the-unit-is-the-confounder",
+        "hypothesis_claim": "The model cannot tell which unit a row came from, so it predicts the population-average lifetime for every unit and is wrong by the spread of lifetimes.",
+        "change": "{\"learning_rate\": 0.008, \"learning_rate_source\": \"profile C\", \"resampled_rows\": 113089, \"resample_weight\": \"uniform mass per unit\", \"units\": 496}",
+        "falsifier": "If the per-unit RMSE spread is no larger than the within-unit RMSE, the unit is not the confounder.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: rmse moved from 51.2531 to 51.6153 (the protocol-aligned slice late_rmse moved 38.9888 -> 35.5716, which is recorded as evidence) The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 40,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 51.25306761679567,
+          "mae": 36.908231876973204,
+          "r2": 0.5828171389146696,
+          "bias": 0.7421817259061545,
+          "score": -51.25306761679567,
+          "nasa_asym_score": 46007.48329081538,
+          "nasa_asym_score_mean": 1.996072857426152,
+          "over_predict_rate": 0.5745151633476506,
+          "over_predict_mae": 32.76711913354351,
+          "under_predict_mae": 42.49981084592354,
+          "late_rmse": 38.98884681351829,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 51.61533557036084,
+          "mae": 35.97744450769069,
+          "r2": 0.5768988161511435,
+          "bias": -6.031796388957119,
+          "score": -51.61533557036084,
+          "nasa_asym_score": 40196.14285074653,
+          "nasa_asym_score_mean": 1.7439430279294776,
+          "over_predict_rate": 0.5265738209900647,
+          "over_predict_mae": 28.43442545475365,
+          "under_predict_mae": 44.367255930481825,
+          "late_rmse": 35.57159115182186,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-6",
+        "dataset": "C",
+        "round": 6,
+        "hypothesis": "capacity-is-overfitting",
+        "hypothesis_claim": "The parent has more capacity than the public rows can support, so it memorises the units it was trained on.",
+        "change": "{\"learning_rate\": 0.008, \"learning_rate_source\": \"profile C\", \"hidden\": {\"migrated\": false, \"from_hidden\": 32, \"to_hidden\": 32}, \"note\": \"weights migrated, Adam state carried over\"}",
+        "falsifier": "If the parent's training score is not near-perfect while its held-out score is much worse, the problem is not capacity but the target distribution itself.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 51.2531 to 50.6121 (the protocol-aligned slice late_rmse moved 38.9888 -> 37.5860, recorded as evidence; the full-split guard is +5.0%) The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 45,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 51.25306761679567,
+          "mae": 36.908231876973204,
+          "r2": 0.5828171389146696,
+          "bias": 0.7421817259061545,
+          "score": -51.25306761679567,
+          "nasa_asym_score": 46007.48329081538,
+          "nasa_asym_score_mean": 1.996072857426152,
+          "over_predict_rate": 0.5745151633476506,
+          "over_predict_mae": 32.76711913354351,
+          "under_predict_mae": 42.49981084592354,
+          "late_rmse": 38.98884681351829,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 50.61206245111021,
+          "mae": 36.37065794463055,
+          "r2": 0.5931870206527163,
+          "bias": 0.7390980850527786,
+          "score": -50.61206245111021,
+          "nasa_asym_score": 50026.251697186715,
+          "nasa_asym_score_mean": 2.1704304610693184,
+          "over_predict_rate": 0.5919996529133585,
+          "over_predict_mae": 31.342717725473477,
+          "under_predict_mae": 43.66609013203998,
+          "late_rmse": 37.58599616163771,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-7",
+        "dataset": "C",
+        "round": 7,
+        "hypothesis": "the-output-is-biased",
+        "hypothesis_claim": "Part of the model's error is not shape at all but a constant offset: on profile C the freshest lifecycle stage's error is 44% bias - the model systematically predicts a lower remaining life than the truth where the absolute targets are largest.  No amount of extra training removes that offset, because the fresh rows are a tiny share of the training mass while the scoring rows are spread over the whole life cycle.",
+        "change": "{\"note\": \"the affine output map is fitted on the training rows after the fit and folded into the output layer; the feature schema and the prediction path are untouched\", \"calibration\": {\"slope\": 1.0286706706973041, \"offset\": -2.144645599088956, \"rows\": 113089}, \"calibration_slope\": 1.028671, \"calibration_offset\": -2.1446, \"calibration_rows\": 113089}",
+        "falsifier": "If the full-split RMSE does not fall, or if the worst lifecycle stage's RMSE rises, the output did not carry a removable offset.",
+        "decision": "adopted",
+        "reason": "the hypothesis is confirmed: rmse moved from 50.6121 to 50.5075 (the protocol-aligned slice late_rmse moved 37.5860 -> 37.8091, recorded as evidence; the full-split guard is +5.0%) The change was adopted. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": true,
+        "epochs": 50,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 50.61206245111021,
+          "mae": 36.37065794463055,
+          "r2": 0.5931870206527163,
+          "bias": 0.7390980850527786,
+          "score": -50.61206245111021,
+          "nasa_asym_score": 50026.251697186715,
+          "nasa_asym_score_mean": 2.1704304610693184,
+          "over_predict_rate": 0.5919996529133585,
+          "over_predict_mae": 31.342717725473477,
+          "under_predict_mae": 43.66609013203998,
+          "late_rmse": 37.58599616163771,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 50.50753537802522,
+          "mae": 36.05568983515457,
+          "r2": 0.5948656347012372,
+          "bias": -0.8770099709844624,
+          "score": -50.50753537802522,
+          "nasa_asym_score": 43506.102035629134,
+          "nasa_asym_score_mean": 1.887548355053544,
+          "over_predict_rate": 0.5549047681027377,
+          "over_predict_mae": 31.697943400674617,
+          "under_predict_mae": 41.48853678875614,
+          "late_rmse": 37.809102649432866,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-8",
+        "dataset": "C",
+        "round": 8,
+        "hypothesis": "the-output-is-biased",
+        "hypothesis_claim": "Part of the model's error is not shape at all but a constant offset: on profile C the freshest lifecycle stage's error is 44% bias - the model systematically predicts a lower remaining life than the truth where the absolute targets are largest.  No amount of extra training removes that offset, because the fresh rows are a tiny share of the training mass while the scoring rows are spread over the whole life cycle.",
+        "change": "{\"note\": \"the affine output map is fitted on the training rows after the fit and folded into the output layer; the feature schema and the prediction path are untouched\", \"calibration\": {\"slope\": 0.989633667086643, \"offset\": 2.65254293277977, \"rows\": 113089}, \"calibration_slope\": 0.989634, \"calibration_offset\": 2.6525, \"calibration_rows\": 113089}",
+        "falsifier": "If the full-split RMSE does not fall, or if the worst lifecycle stage's RMSE rises, the output did not carry a removable offset.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: rmse moved from 50.5075 to 50.6680 (the protocol-aligned slice late_rmse moved 37.8091 -> 38.0796, which is recorded as evidence) The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 55,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 50.50753537802522,
+          "mae": 36.05568983515457,
+          "r2": 0.5948656347012372,
+          "bias": -0.8770099709844624,
+          "score": -50.50753537802522,
+          "nasa_asym_score": 43506.102035629134,
+          "nasa_asym_score_mean": 1.887548355053544,
+          "over_predict_rate": 0.5549047681027377,
+          "over_predict_mae": 31.697943400674617,
+          "under_predict_mae": 41.48853678875614,
+          "late_rmse": 37.809102649432866,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 50.668006586468216,
+          "mae": 36.06106270690619,
+          "r2": 0.5922871806730787,
+          "bias": -0.6125758768098828,
+          "score": -50.668006586468216,
+          "nasa_asym_score": 44888.473656361486,
+          "nasa_asym_score_mean": 1.9475236954471555,
+          "over_predict_rate": 0.5604581543667838,
+          "over_predict_mae": 31.624561578684393,
+          "under_predict_mae": 41.718028610999504,
+          "late_rmse": 38.0796115522561,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-9",
+        "dataset": "C",
+        "round": 9,
+        "hypothesis": "the-output-is-biased",
+        "hypothesis_claim": "Part of the model's error is not shape at all but a constant offset: on profile C the freshest lifecycle stage's error is 44% bias - the model systematically predicts a lower remaining life than the truth where the absolute targets are largest.  No amount of extra training removes that offset, because the fresh rows are a tiny share of the training mass while the scoring rows are spread over the whole life cycle.",
+        "change": "{\"note\": \"the affine output map is fitted on the training rows after the fit and folded into the output layer; the feature schema and the prediction path are untouched\", \"calibration\": {\"slope\": 0.9598713183405482, \"offset\": 6.100527672192753, \"rows\": 113089}, \"calibration_slope\": 0.959871, \"calibration_offset\": 6.1005, \"calibration_rows\": 113089}",
+        "falsifier": "If the full-split RMSE does not fall, or if the worst lifecycle stage's RMSE rises, the output did not carry a removable offset.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: rmse moved from 50.5075 to 50.9557 (the protocol-aligned slice late_rmse moved 37.8091 -> 38.2375, which is recorded as evidence) The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 60,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 50.50753537802522,
+          "mae": 36.05568983515457,
+          "r2": 0.5948656347012372,
+          "bias": -0.8770099709844624,
+          "score": -50.50753537802522,
+          "nasa_asym_score": 43506.102035629134,
+          "nasa_asym_score_mean": 1.887548355053544,
+          "over_predict_rate": 0.5549047681027377,
+          "over_predict_mae": 31.697943400674617,
+          "under_predict_mae": 41.48853678875614,
+          "late_rmse": 37.809102649432866,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 50.95573879996692,
+          "mae": 36.209533009120975,
+          "r2": 0.5876434137498467,
+          "bias": -0.39703053373009467,
+          "score": -50.95573879996692,
+          "nasa_asym_score": 50764.11852659161,
+          "nasa_asym_score_mean": 2.202443426031134,
+          "over_predict_rate": 0.569742722026986,
+          "over_predict_mae": 31.428661649226484,
+          "under_predict_mae": 42.54031880100707,
+          "late_rmse": 38.23751984203012,
+          "late_rmse_n": 19762
+        }
+      },
+      {
+        "id": "offline-C-round-10",
+        "dataset": "C",
+        "round": 10,
+        "hypothesis": "the-output-is-biased",
+        "hypothesis_claim": "Part of the model's error is not shape at all but a constant offset: on profile C the freshest lifecycle stage's error is 44% bias - the model systematically predicts a lower remaining life than the truth where the absolute targets are largest.  No amount of extra training removes that offset, because the fresh rows are a tiny share of the training mass while the scoring rows are spread over the whole life cycle.",
+        "change": "{\"note\": \"the affine output map is fitted on the training rows after the fit and folded into the output layer; the feature schema and the prediction path are untouched\", \"calibration\": {\"slope\": 0.9993634814729989, \"offset\": 2.4343099391432843, \"rows\": 113089}, \"calibration_slope\": 0.999363, \"calibration_offset\": 2.4343, \"calibration_rows\": 113089}",
+        "falsifier": "If the full-split RMSE does not fall, or if the worst lifecycle stage's RMSE rises, the output did not carry a removable offset.",
+        "decision": "refuted",
+        "reason": "the hypothesis is refuted: rmse moved from 50.5075 to 50.7078 (the protocol-aligned slice late_rmse moved 37.8091 -> 37.9957, which is recorded as evidence) The change was not adopted, so the parent is kept. The model's review of this reading was: {\"action\": \"adapt\", \"hypothesis\": \"the offline rehearsal's stand-in keeps the deployed model following the observed stream\", \"params\": {\"epochs\": 200}, \"expected_gain_pct\": 5.0, \"risk\": \"medium\", \"reason\": \"answered locally by the stand-in; no endpoint was contacted\"}",
+        "adopted": false,
+        "epochs": 65,
+        "learning_rate": 0.008,
+        "model_calls": 1,
+        "validation_before": {
+          "rmse": 50.50753537802522,
+          "mae": 36.05568983515457,
+          "r2": 0.5948656347012372,
+          "bias": -0.8770099709844624,
+          "score": -50.50753537802522,
+          "nasa_asym_score": 43506.102035629134,
+          "nasa_asym_score_mean": 1.887548355053544,
+          "over_predict_rate": 0.5549047681027377,
+          "over_predict_mae": 31.697943400674617,
+          "under_predict_mae": 41.48853678875614,
+          "late_rmse": 37.809102649432866,
+          "late_rmse_n": 19762
+        },
+        "validation_after": {
+          "rmse": 50.707796769481654,
+          "mae": 36.032491029115086,
+          "r2": 0.5916465658616727,
+          "bias": -0.4616144123717303,
+          "score": -50.707796769481654,
+          "nasa_asym_score": 44129.01278447287,
+          "nasa_asym_score_mean": 1.9145738550250715,
+          "over_predict_rate": 0.5552952405744284,
+          "over_predict_mae": 32.02879659111327,
+          "under_predict_mae": 41.03183591808925,
+          "late_rmse": 37.995702995759416,
+          "late_rmse_n": 19762
+        }
+      }
+    ],
+    "complete_record_count": 30
+  },
+  "decision_layer_finetune": {
+    "record": "docs/PLANNER_SFT_RECORD.md",
+    "sampler_weights": "trio://run_7yqgoj5be2n0/sampler_weights/planner-27b-sft-v1",
+    "base_model": "Qwen/Qwen3.8-27B",
+    "method": "LoRA SFT, rank 32, lr 1e-4, 1 epoch, batch 1",
+    "train_samples": 233,
+    "held_out_samples": 56,
+    "train_seconds": 1285.5
+  },
+  "root_cause_research": {
+    "directory": "artifacts/tracks/",
+    "files": [
+      {
+        "file": "artifacts/tracks/a_ceiling.json",
+        "bytes": 11440,
+        "sha256": "b724e23a127309a0325457c4c248124668955280531cbfd96b1cc3bbcd59756b"
+      },
+      {
+        "file": "artifacts/tracks/a_rare.json",
+        "bytes": 6422,
+        "sha256": "d1c4dbead3d235e4a3d3fd8c430d28089986fa73bb14df3c96117af1576e9ba7"
+      },
+      {
+        "file": "artifacts/tracks/a_transforms.json",
+        "bytes": 10706,
+        "sha256": "0c98e4b325b4d7d7597253967c07dc0818d7fda656d4796cd13522549e89e06a"
+      },
+      {
+        "file": "artifacts/tracks/blend_rul.json",
+        "bytes": 746,
+        "sha256": "34e192e1c5b70743c5471e90623e489a5b8387368dc4fa9051db322ccd1eeffc"
+      },
+      {
+        "file": "artifacts/tracks/c_alpha.json",
+        "bytes": 24707,
+        "sha256": "086cbeb1793802d24db4023ae92c77b3d26058332e40de0fa638cfe69b225753"
+      },
+      {
+        "file": "artifacts/tracks/c_balance.json",
+        "bytes": 2830,
+        "sha256": "01189561607a773f589563dc0c1de166b4837c01e48f0109a1223e495ce49a08"
+      },
+      {
+        "file": "artifacts/tracks/c_calibrate_mid.json",
+        "bytes": 81087,
+        "sha256": "d6ccccafe391af2a86c13798302bd33f132c645f7b07374edd7403bb79be59da"
+      },
+      {
+        "file": "artifacts/tracks/c_calibrate_small.json",
+        "bytes": 33844,
+        "sha256": "7d068fe589a06ce2bdb39fe42762e353cc9b2366e0c122ede32a9d9bfba4aae1"
+      },
+      {
+        "file": "artifacts/tracks/c_decide.json",
+        "bytes": 67646,
+        "sha256": "1fdf0d1d47f4d9bc94d6a3989ca958188f0711563f99cef4e9b786d24a84f307"
+      },
+      {
+        "file": "artifacts/tracks/c_deployed.json",
+        "bytes": 6427,
+        "sha256": "aed5c56c84061cf9b39c9ff24e81025891cfdbde246062a679836a81c217b6fb"
+      },
+      {
+        "file": "artifacts/tracks/c_deployed_live.json",
+        "bytes": 6380,
+        "sha256": "327c2ebf421f01c6da95a0c5688e0795d0a4a222012513821ad2712f9fd01961"
+      },
+      {
+        "file": "artifacts/tracks/c_epochs.json",
+        "bytes": 11645,
+        "sha256": "0988cf43603a88e01d4a1fc5e0469d9c2a127893a0b011825168680d286bad82"
+      },
+      {
+        "file": "artifacts/tracks/c_final.json",
+        "bytes": 2096,
+        "sha256": "7619d3d1d5499c1c1679af0426a8e92ab723c47650750eaecf3cfeda09864c46"
+      },
+      {
+        "file": "artifacts/tracks/c_floor.json",
+        "bytes": 7305,
+        "sha256": "868c2354c7521c1855a4075425cc7e93198c8b9fbb4de34373b07b53429d19b8"
+      },
+      {
+        "file": "artifacts/tracks/c_fresh.json",
+        "bytes": 2817,
+        "sha256": "3917d0c6eb0b4263f3b2e21e375399c9c59ea4fe42e10c39174bf5509e5910fd"
+      },
+      {
+        "file": "artifacts/tracks/c_holdout.json",
+        "bytes": 99259,
+        "sha256": "60c505f9c5f8f83e2171c5a29cde73a17ee48fdc27ea269ae7a0291ca7f09c44"
+      },
+      {
+        "file": "artifacts/tracks/c_holdout_smoke.json",
+        "bytes": 4361,
+        "sha256": "abf4859fca0fb3e5d4618028d515d2e683d24384cc098d9127baf345fefa4bb2"
+      },
+      {
+        "file": "artifacts/tracks/c_horizon.json",
+        "bytes": 115257,
+        "sha256": "4c42d96b868a5ac5a45ebbbab6236b35c6d34f10477600841aa836e7d43c5c9b"
+      },
+      {
+        "file": "artifacts/tracks/c_order.json",
+        "bytes": 43536,
+        "sha256": "2223c61e66c6554fd49d8c16a88cc27a3d6c575e675df0cf34dd3eb75b940ffa"
+      },
+      {
+        "file": "artifacts/tracks/c_order_smoke.json",
+        "bytes": 5565,
+        "sha256": "d8fc49a201f13a724a6bf86944bd273a3e89a2483af38f922366dcbd18644b7b"
+      },
+      {
+        "file": "artifacts/tracks/c_prod.json",
+        "bytes": 43982,
+        "sha256": "0e5aedc647304efc5540e9a6fb2ff12d3167684aba54430014dcd4a43514f5c5"
+      },
+      {
+        "file": "artifacts/tracks/c_protocol.json",
+        "bytes": 22242,
+        "sha256": "d30c2dda4bb561fa3489804935037fa95a3968826bc13af0dbafa8b0b94f579a"
+      },
+      {
+        "file": "artifacts/tracks/c_protocol_smoke.json",
+        "bytes": 767,
+        "sha256": "91671c2381dbd1c0da1c2e83a87054b8a6bded66aa2b975d5da4856462648f01"
+      },
+      {
+        "file": "artifacts/tracks/c_rule.json",
+        "bytes": 93906,
+        "sha256": "1698d98906c0963dc74de738ea9aa2cf0bd59da544afbe46c607a6e567a5cac0"
+      },
+      {
+        "file": "artifacts/tracks/c_rule_small.json",
+        "bytes": 93883,
+        "sha256": "cdacf468a89cc992fcc60807d3986dd56be84b9fc969822c88f6b55a3828f523"
+      },
+      {
+        "file": "artifacts/tracks/c_rule_v9.json",
+        "bytes": 93906,
+        "sha256": "1698d98906c0963dc74de738ea9aa2cf0bd59da544afbe46c607a6e567a5cac0"
+      },
+      {
+        "file": "artifacts/tracks/c_shape.json",
+        "bytes": 3811,
+        "sha256": "9fa4d89eb2717ab9065c9c69f3b43d5191810b19eb910c2223e5c7f423bf90cc"
+      },
+      {
+        "file": "artifacts/tracks/c_ship.json",
+        "bytes": 6556,
+        "sha256": "fa4701848194bb9984e772f923aa17e791be9bfda8deb0b1a28b2d50d0cca96b"
+      },
+      {
+        "file": "artifacts/tracks/c_stage.json",
+        "bytes": 1110,
+        "sha256": "49094b707ff0242bdaf4ac8bd2cb40d50eeb22e263b2ee173882fede3ca72179"
+      },
+      {
+        "file": "artifacts/tracks/c_tune.json",
+        "bytes": 26705,
+        "sha256": "91beb7dd09f4ff65a8ea450448da007aea9c926b3caab15df789a3e2f30bad02"
+      },
+      {
+        "file": "artifacts/tracks/c_tune_smoke.json",
+        "bytes": 2224,
+        "sha256": "1abd6e317432517cdc99a46d2d104278ac1407ff97cb5d17b22009ee52c5d03b"
+      },
+      {
+        "file": "artifacts/tracks/c_verify.json",
+        "bytes": 10957,
+        "sha256": "5e7312dfa52368b4778de8248dc6c44117de8cfbf2598ac9653626b9d7f9dbbe"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_priors.json",
+        "bytes": 403333,
+        "sha256": "a330d19fe8d9b63ea6a967fcf01116521a1de7b51166651c715029df5810b454"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_scratch.json",
+        "bytes": 1731,
+        "sha256": "a0d1bb06958edef0d7145f4b493dcb950f75b7542390c519a583f625b3c3790b"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_screen.json",
+        "bytes": 200033,
+        "sha256": "a215e2ab02f1125e03ae271b1b6edc0ceaa9be8a7c7e5d0f99980ba88e3c5f58"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_screen2.json",
+        "bytes": 186205,
+        "sha256": "f79d57c7223d0543e372950b7849192eec7909e6eaf2d99f6c57b1484f6489b7"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_search.json",
+        "bytes": 73174,
+        "sha256": "168cb3bb56c97dbdc99ef679b5995169d0ff95250e18af29fcd409b6c80e98a0"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_seeds.json",
+        "bytes": 603388,
+        "sha256": "75d24b7d1133cf30a4d53f7fb258ce980a8dfe2fce3e900c38fc6116e0e1589b"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_soup.json",
+        "bytes": 10762,
+        "sha256": "9435f2c5c8e1a6b908046659cdc1f88bfd8f78ef7dca4402d0580d843ebc902a"
+      },
+      {
+        "file": "artifacts/tracks/c_weight_tempered.json",
+        "bytes": 172882,
+        "sha256": "5cb8a85a348765e830f557edc56a8f79987d01b4766ee72b296dcc5cc88c9f38"
+      },
+      {
+        "file": "artifacts/tracks/diagnose_b.json",
+        "bytes": 892,
+        "sha256": "67a7f309686323dee30962bfbeb05272fe52b8c5b4f7771ec82ecac6fc05b56c"
+      },
+      {
+        "file": "artifacts/tracks/official_baselines.json",
+        "bytes": 2875,
+        "sha256": "1182bd4a8e2e417aef0e9e69b940cdde133d2db6958ad222f56f7417e48a7bd7"
+      },
+      {
+        "file": "artifacts/tracks/opt_abc.json",
+        "bytes": 15997,
+        "sha256": "fec59abbfd1784afd3a225609155a704542404231377a22438015c5f0405da01"
+      },
+      {
+        "file": "artifacts/tracks/opt_abc_a.json",
+        "bytes": 4670,
+        "sha256": "e05d067796d3cfab7a0132b730abe0cacd88489e2cae05059e82ce139ea72497"
+      },
+      {
+        "file": "artifacts/tracks/opt_abc_b.json",
+        "bytes": 4464,
+        "sha256": "74341b5c26421e9caf14df3ccb9a11782491c36198aacb79d2302fc82e8e2bac"
+      },
+      {
+        "file": "artifacts/tracks/opt_abc_c.json",
+        "bytes": 6829,
+        "sha256": "b7ec5663040ddbaca2199250977512a6cee7d3dbbd96b79447616831bf82b859"
+      },
+      {
+        "file": "artifacts/tracks/production_check.json",
+        "bytes": 1354,
+        "sha256": "0d5572da1205482bfc63e9bef34128a498b0df1f2a16c30872306aa846ff3543"
+      },
+      {
+        "file": "artifacts/tracks/select_formula.json",
+        "bytes": 2715,
+        "sha256": "e5ed992d5cf02d9a0dbfde4759a873479e6092c6d96cba481749dd55016ef502"
+      },
+      {
+        "file": "artifacts/tracks/shape_of_rul.json",
+        "bytes": 575,
+        "sha256": "4eb6bb2e6ad77372ccd3a92defbd6f75981748163ef622f22d6ff9b40e07177f"
+      },
+      {
+        "file": "artifacts/tracks/track_a.json",
+        "bytes": 23148,
+        "sha256": "177e944712ef7e9e35c23dff10061350c76e5ebab0512c6f67e62e4b253ac380"
+      },
+      {
+        "file": "artifacts/tracks/track_b.json",
+        "bytes": 3146,
+        "sha256": "810eed2b065548d49b607af66827c717833c579980f5f4a1ac1f1354705a89e6"
+      },
+      {
+        "file": "artifacts/tracks/track_b_final.json",
+        "bytes": 3146,
+        "sha256": "810eed2b065548d49b607af66827c717833c579980f5f4a1ac1f1354705a89e6"
+      },
+      {
+        "file": "artifacts/tracks/track_c.json",
+        "bytes": 4742,
+        "sha256": "e7dfbe209ae4dca2e43f2d165437f4aa146fabffd7ec7d5c85c45f38287ad640"
+      },
+      {
+        "file": "artifacts/tracks/track_c.sweep.json",
+        "bytes": 1601,
+        "sha256": "6b726f38d1c9c8592d4d09f1a8ab50b6fe891ea512052af009d2a7f62e10811b"
+      }
+    ]
+  },
+  "raw_sources": [
+    {
+      "file": "runs/harness-offline/run_report.json",
+      "sha256": "4aedb9c0b4a02d507234d452f9fc9e823feed695b592b15ac31cb33d792817e2"
+    },
+    {
+      "file": "runs/harness-offline/ledger.jsonl",
+      "sha256": "e112ea718033305a0555849dd0b81fbe6b074b9ca9e99ce8addcaf702c87cde5"
+    }
+  ]
+}

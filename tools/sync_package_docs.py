@@ -36,6 +36,19 @@ PAIRS = [
     ("答辩PPT配图索引.md", "07_答辩PPT内容大纲/答辩PPT配图索引.md"),
 ]
 
+# The raw evidence the package carries.  These are copies of files the
+# repository holds, so the reviewer has the evidence next to the
+# document that cites it - and a copy cannot go stale, because it is
+# made from the repository's file.
+EVIDENCE = [
+    ("runs/harness-offline/experiment_record.json",
+     "03_云端实验记录/原始证据/experiment_record.json"),
+    ("runs/harness-offline/run_report.json",
+     "03_云端实验记录/原始证据/run_report.json"),
+    ("runs/harness-offline/ledger.jsonl",
+     "03_云端实验记录/原始证据/ledger.jsonl"),
+]
+
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -52,6 +65,22 @@ def main(argv=None):
             print("missing destination: %s" % dest_rel)
             continue
         if source.read_bytes() == dest.read_bytes():
+            continue
+        drifted += 1
+        if check:
+            print("would sync %s" % dest_rel)
+        else:
+            shutil.copyfile(source, dest)
+            print("synced %s" % dest_rel)
+
+    for source_rel, dest_rel in EVIDENCE:
+        source = ROOT / source_rel
+        dest = PKG / dest_rel
+        if not source.exists():
+            print("missing evidence: %s" % source_rel)
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.exists() and dest.read_bytes() == source.read_bytes():
             continue
         drifted += 1
         if check:

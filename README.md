@@ -336,7 +336,7 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 每一次采纳都能被独立复算）：
 
 ```
-https://raw.githubusercontent.com/GY-phd/ai-/main/runs/harness-offline/run_report.json
+https://raw.githubusercontent.com/GY-phd/ai-/main/runs/harness-offline/experiment_record.json
 ```
 
 ---

@@ -1,8 +1,8 @@
 {
   "name": "zhixun-engine-b",
   "contains_model_weights": false,
-  "total_bytes": 10660564,
-  "file_count": 514,
+  "total_bytes": 10747328,
+  "file_count": 518,
   "note": "Weights are intentionally absent; the harness regenerates them from the data package at evaluation time.",
   "digest_form": "sha256 over the canonical form of the file (LF line endings, binary payloads untouched), so the digest and the recorded size are the same on every platform.",
   "files": {
@@ -43,8 +43,8 @@
       "sha256": "bea4f9c773fb69d76e3c0ea7831bfb775c8e0cb198a70a3ceac43c0ff6c9e82e"
     },
     "README.md": {
-      "bytes": 28877,
-      "sha256": "a2b53088f26124cdcd4c6b3a1faad965fbad2206cb936f32b672c8d58f52633b"
+      "bytes": 28884,
+      "sha256": "098fa3e37d7da38819fe038b11961abdcda3352c33e501b645134eaf126fdc82"
     },
     "_tmp_calib_run.txt": {
       "bytes": 16756,
@@ -643,16 +643,16 @@
       "sha256": "f60d4ae1fe8f415379037b27f3e1c21381d391321b6baf609625f859bd1ad323"
     },
     "docs/作品文档.md": {
-      "bytes": 13969,
-      "sha256": "34d3e144a047b19b998acc8e9d039cd97bf9c363a79a2f949c118807d3cb6870"
+      "bytes": 13983,
+      "sha256": "82453fb79de3d7acce857da5ae7bf8a2b449a2dedaf0707d8c23ae836c32d1ef"
     },
     "docs/实验计划.md": {
       "bytes": 3588,
       "sha256": "b218dd2bf1230aa184b4c3b1302c2f2730688f8a97f41ddf029cda96b784290b"
     },
     "docs/平台提交表单填写指南.md": {
-      "bytes": 25676,
-      "sha256": "974f2a2039a2d56cda2527968346319db025462e3eee5dd809becc0fc0e88f3d"
+      "bytes": 25690,
+      "sha256": "b17aa163916d06e5fc9b54bba09aca9478d77207cd94f3a1b334ef0de8d37688"
     },
     "docs/平台正式评测复盘_48分根因.md": {
       "bytes": 14856,
@@ -707,12 +707,12 @@
       "sha256": "0942874ada4462dc28806b809f3a0af802fec22cddbabf572803d4d955a42164"
     },
     "docs/系统运行说明文档_正文.md": {
-      "bytes": 11476,
-      "sha256": "76644fb20b6c407cf9411085b981281d1c8d39a2557c1104bc03e4062a11da3e"
+      "bytes": 11483,
+      "sha256": "a9080a85b97a704accbba4ec55150e0e09c5e91bbb47ac70579c5431d47622cc"
     },
     "docs/训练凭证.md": {
-      "bytes": 16450,
-      "sha256": "943ca1d647a25e3c64e2600f683537692d923ab85b62665a56177cdecbf3f248"
+      "bytes": 16671,
+      "sha256": "4ad5cdbadd0d0a528723ff94e61383f5eee207f088521045c61c3a3b83fa9ec4"
     },
     "docs/设计论证.md": {
       "bytes": 9703,
@@ -1454,6 +1454,10 @@
       "bytes": 2028,
       "sha256": "65975d26512af4c7d515c4be42acc37698604f667caa49fcf5521727cca02061"
     },
+    "runs/harness-offline/experiment_record.json": {
+      "bytes": 70105,
+      "sha256": "5a18f7f1e936db05359eda90a9d6311ef858c5648d6897f3763c3457f0d3a822"
+    },
     "runs/harness-offline/ledger.jsonl": {
       "bytes": 59323,
       "sha256": "c3bfc35e628e883213792f0c323266ec0c7ed5b75774a0002aa8a42fb05211a4"
@@ -1662,6 +1666,10 @@
       "bytes": 9548,
       "sha256": "494ff0029f319c503eb3b53fb77a44835390019b934cb7c605baaf92119b8ffd"
     },
+    "tests/test_merged_experiment_record.py": {
+      "bytes": 5281,
+      "sha256": "8dd8933e66edeea9068feb770a94289f1571a32ba30478990bce98592d9a8368"
+    },
     "tests/test_migration.py": {
       "bytes": 6245,
       "sha256": "267f9f4ae70c1ad3f8c2e8267c52c898538217053962365b39505f5705f76c39"
@@ -1753,6 +1761,10 @@
     "tools/build_github_repo.py": {
       "bytes": 18313,
       "sha256": "2d9597fb5679279240dc04eb85f0e6437c8292b3733468dbf3cb9742beda63cc"
+    },
+    "tools/build_merged_experiment_record.py": {
+      "bytes": 7088,
+      "sha256": "28e71f50ac55554ef082a35ed49a859c6751236bc90b1b5070cb1400be365ead"
     },
     "tools/build_netdisk_link_docx.py": {
       "bytes": 8313,
@@ -1926,13 +1938,17 @@
       "bytes": 10904,
       "sha256": "47140ff6564374fc7e5bb37f61c864d94a086f81ed8ec93a34d974aebec7ae84"
     },
+    "tools/sync_experiment_record_link.py": {
+      "bytes": 2902,
+      "sha256": "d0b80a2f3166f365602a276cd16126c9ec7b3ade1d22fdf572f4074e8deaf98d"
+    },
     "tools/sync_image_digest.py": {
       "bytes": 3800,
       "sha256": "2f6eb7bf066850caf20ea47c03a31d2a1b0ff59ca1bc8124d64deb84ba88ed02"
     },
     "tools/sync_package_docs.py": {
-      "bytes": 2506,
-      "sha256": "1b9fe235bccd7cd8c65171934cc5b3f909879249373f5721e39489afb1b6456a"
+      "bytes": 3631,
+      "sha256": "7d9e2459337636a716df84b744351b8ce075d8bb6d95a9d7fefc2851d6cfe83d"
     },
     "tools/sync_package_sizes.py": {
       "bytes": 6714,
