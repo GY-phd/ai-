@@ -1,7 +1,7 @@
 {
   "name": "zhixun-engine-b",
   "contains_model_weights": false,
-  "total_bytes": 11345196,
+  "total_bytes": 11347581,
   "file_count": 611,
   "note": "Weights are intentionally absent; the harness regenerates them from the data package at evaluation time.",
   "digest_form": "sha256 over the canonical form of the file (LF line endings, binary payloads untouched), so the digest and the recorded size are the same on every platform.",
@@ -551,8 +551,8 @@
       "sha256": "cd82dec30ba59084facebd8febc332c4d62df683b66a21abfd65052594c0f1ba"
     },
     "docs/HARNESS_INTEGRATION_RECORD.md": {
-      "bytes": 28574,
-      "sha256": "6f32e6cd84d52399e1a590e8c04526aee368165f427b56e4fe6031f1cea12c08"
+      "bytes": 30734,
+      "sha256": "77fb53bf7c7e4ae1661966be85a5be205b1a5470cbbf9efce061e5fdf57329ad"
     },
     "docs/INDUSTRIAL_CPU_CHECK.md": {
       "bytes": 7313,
@@ -655,8 +655,8 @@
       "sha256": "7ae09b49f6562953f42423a77f486368abe3072bb779a1abf93e6317bd5edd2a"
     },
     "docs/作品文档.md": {
-      "bytes": 13983,
-      "sha256": "3232fecfc92109d9098d61bf98adb2fc0cacb3f69dd037c48be57cbfb8863a76"
+      "bytes": 14128,
+      "sha256": "4fa1cbb840523e5c56525d73aea5416cd85ae36f331ec506044a842a23aef7fa"
     },
     "docs/实验计划.md": {
       "bytes": 3588,
@@ -664,7 +664,7 @@
     },
     "docs/平台提交表单填写指南.md": {
       "bytes": 31400,
-      "sha256": "a66897af63747015a4d2fff37815b6c56cf41ae440701c8558c441960449582a"
+      "sha256": "cf1698a422d5336659c24b5cdca4830c5c8927aa48cae42d626d2a832c40bb4e"
     },
     "docs/平台正式评测复盘_48分根因.md": {
       "bytes": 14856,
@@ -696,7 +696,7 @@
     },
     "docs/最新技术成果与技术总览.md": {
       "bytes": 36255,
-      "sha256": "9147dbf0ca73470dd0fcbb65324b6e182188db808e1cc9d5ba52d3d7279f83dd"
+      "sha256": "ed7a722448c3310ea8c0b2879a5ac9a1838c8874f83f8424d79e4b8d9e8b8547"
     },
     "docs/来源声明.md": {
       "bytes": 4989,
@@ -708,7 +708,7 @@
     },
     "docs/百度网盘链接_上传与填写指引.md": {
       "bytes": 8194,
-      "sha256": "55a78c8e0e187afc49247cb312244fac30b4ad6f15640b13fbee65f5d2f423d2"
+      "sha256": "213cd744227835284cb29850e1d56d0756d4b0b7528d794183306b9fc6cbe74e"
     },
     "docs/答辩PPT配图索引.md": {
       "bytes": 7208,
@@ -2287,8 +2287,8 @@
       "sha256": "d0b80a2f3166f365602a276cd16126c9ec7b3ade1d22fdf572f4074e8deaf98d"
     },
     "tools/sync_image_digest.py": {
-      "bytes": 3381,
-      "sha256": "7651fcee83dae8c326f64ade47f31ff798554d97041cefce81789ee267a875f9"
+      "bytes": 3461,
+      "sha256": "91c70b64c9a4ee868efc01bc73146bb3a3a4130a7fb43e3c47828413dba5d76a"
     },
     "tools/sync_package_docs.py": {
       "bytes": 7011,

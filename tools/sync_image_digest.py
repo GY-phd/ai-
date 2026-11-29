@@ -93,6 +93,7 @@ def main(argv=None):
             text = text.replace(old, hexdigest)
         text = SIZE_PATTERN.sub(str(size), text)
         text = SIZE_GROUPED_PATTERN.sub(format_size(size), text)
+        text = re.sub(r"\b\d+\.\d{2} MiB\b", "%s MiB" % format_mib(size), text)
         if text == original:
             continue
         path.write_text(text, encoding="utf-8")
