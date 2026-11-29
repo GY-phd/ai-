@@ -19,6 +19,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import secret_scan  # noqa: E402
 
 
 def _docx_text(path: Path) -> str:
@@ -68,10 +71,8 @@ def main():
         link_present = "pan.baidu.com" in works_text
         if not link_present:
             problems.append("作品文档里没有网盘链接（镜像超过 50 MB，规则要求提供链接）")
-        for key in ("8Y2TYLhjvLG8PyAr25Il1", "trio_4p7Nl7jB8p48twyFqagXQ1lsthaJrYzI2ImwH"):
-            if key in works_text:
-                problems.append("作品文档里出现了 API Key")
-
+        for kind, _matched, line in secret_scan.scan_text(works_text):
+            problems.append("作品文档第 %d 行出现了 %s 凭据" % (line, kind))
     # The link has to be the *same* everywhere: a stale share pointing
     # at an older image would ship the wrong bytes to the reviewers.
     link_re = re.compile(r"https://pan\.baidu\.com/s/([A-Za-z0-9]+)")

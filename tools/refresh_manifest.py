@@ -70,6 +70,7 @@ SKIP_NAMES = {"MANIFEST.json"}
 SKIP_FILES = {
     "tools/check_pytrio_live.py",
     "tools/check_pytrio_profile.py",
+    "tools/check_sampler_path.py",
 }
 
 # The model weights are deliberately absent.  The manifest says so, and

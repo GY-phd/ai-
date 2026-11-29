@@ -184,6 +184,29 @@ C 的前 5 轮测量结果也已经写进账本。
 
 ### (1) Sampler 路径当前已不可见
 
+> ✅ **2026-11-29 更正：本节的结论是错的，本节描述的 404 是探测端点用错了。**
+>
+> 当时用 `get_supported_models()` / `GET /api/models/<路径>` 探测，得到 404
+> `model_not_found`，据此推断权重被清理或租约到期。**这是误判**：
+> `/api/models` 这个端点只列**基础模型**，它不解析 `trio://` 路径，
+> 所以任何 Sampler 路径在它上面都是 404 —— 无论权重是否还在。
+>
+> 用平台真正调模型的端点复测（`POST /api/openai/v1/chat/completions`，
+> `model` 字段填 `trio://` 路径），路径**完全可用**：
+>
+> | 项 | 结果 |
+> |---|---|
+> | 旧 Key | ✅ 命中 checkpoint `ckpt_etur58y3434n@0` |
+> | 新 Key | ✅ 命中**同一个** checkpoint |
+> | Sampler 在 Harness 决策提示词上 | ✅ 合法 JSON `{"action":"adapt"}` |
+> | 基础模型 27B 在同样提示词上 | ❌ 空内容 |
+>
+> 结论：**Sampler 路径有效，且与用哪把 API Key 无关**；换 Key 不需要换路径。
+> 复测记录见 `docs/平台提交表单填写指南.md` §2.1 与
+> `docs/PLATFORM_SAMPLER_PATH_RECHECK_20261129.md`。
+>
+> 以下为当时的原始记录，保留作为"探测方法选错"的教训。
+
 ```
 ControlAPIError: model not found
 Hint: The requested model is not published or not visible to this workspace.
@@ -199,6 +222,8 @@ Details: {'code': 'model_not_found', 'status': 404}
 > 现在从本地直接探测返回 404。可能是权重已被清理、租约到期，
 > 或该路径只在平台工作区可见、而不在本地账号可见。
 > **必须以平台网关的视角复核**，因为正式评测时是平台去调这条路径。
+>
+> → 后两句也是误判，理由见上面的更正。
 
 ### (2) 基础模型 27B 慢到会触发网关 504
 
@@ -223,11 +248,15 @@ Details: {'code': 'model_not_found', 'status': 404}
 3. **正式评测的 3 次额度要留到上游稳定时用**。上游 504 不计正式额度
    （本次失败发生在试运行阶段），但正式评测期间失败会浪费一次。
 4. 每次试运行失败后**手动重发**，不要等平台自动重试（平台明确不重发）。
-5. **复核 `trio://` sampler 路径是否仍可调用**。本地探测已返回
+5. ~~**复核 `trio://` sampler 路径是否仍可调用**。本地探测已返回
    `model_not_found`（§4.1 (1)）。若它确实不可用了，按
    `docs/平台提交表单填写指南.md` 的预案**改选「基础模型」**
    （`Qwen/Qwen3.8-27B`），并在表单里如实说明未使用微调权重。
-   基础模型同样可以正式参赛。
+   基础模型同样可以正式参赛。~~
+   → **2026-11-29 已复核：路径可用**（§4.1 (1) 的 404 是探测端点用错）。
+   复核命令：`.venv\Scripts\python.exe tools/check_sampler_path.py`。
+   仍然保留的预案：若评测当天路径真的失效，改选「基础模型」
+   （`Qwen/Qwen3.8-27B`）并如实说明未使用微调权重。
 6. **上游 27B 单次响应要 141~825 秒**，远超一般网关超时窗口。
    若平台网关的超时不可调，则每一次模型调用都是一发"赌"。
    这是**平台侧**的问题（`failure_detail_source: worker`、
@@ -245,4 +274,4 @@ Details: {'code': 'model_not_found', 'status': 404}
 | 镜像 | ✅ `1c1c1553…` 与本地第五版字节数一致 |
 | 代码 | ✅ 已推送 `origin/main`（`70308a3`） |
 | 上游 | ❌ 连续两次 504；本地探测基础模型 27B 慢至 141~825 s |
-| Sampler 路径 | ⚠️ 本地探测 404 `model_not_found`，需平台视角复核 |
+| Sampler 路径 | ✅ **可用**（2026-11-29 复核：两把 Key 均命中 `ckpt_etur58y3434n@0`；此前 §4.1 的 404 系探测端点用错） |

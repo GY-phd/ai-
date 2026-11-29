@@ -123,6 +123,7 @@ EXCLUDED_FROM_IMAGE = (
     # submitted runtime and must not travel inside it.
     "tools/check_pytrio_live.py",
     "tools/check_pytrio_profile.py",
+    "tools/check_sampler_path.py",
 )
 
 REGISTRY = "https://registry-1.docker.io"

@@ -14,10 +14,15 @@ no merged record at all.
 from __future__ import annotations
 
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import secret_scan  # noqa: E402
+
 RUNS = ROOT / "runs" / "harness-offline"
 MERGED = RUNS / "experiment_record.json"
 REPORT = RUNS / "run_report.json"
@@ -103,12 +108,16 @@ class TestTheMergedRecordCoversEverything(unittest.TestCase):
             self.assertEqual(row["decision"], entry["decision"])
 
     def test_it_carries_no_api_key(self):
-        """The record is public. A key in it would leak it."""
+        """The record is public. A key in it would leak it.
+
+        The check is by **shape**, not by a list of known keys: a
+        rotated key must be caught the day it is written, not the day
+        somebody remembers to update this test.
+        """
         text = MERGED.read_text(encoding="utf-8")
-        for key in ("8Y2TYLhjvLG8PyAr25Il1",
-                    "trio_4p7Nl7jB8p48twyFqagXQ1lsthaJrYzI2ImwH"):
-            self.assertNotIn(key, text,
-                             "the merged record carries an API key")
+        for kind, matched, line in secret_scan.scan_text(text):
+            self.fail("the merged record carries a %s secret at line %d"
+                      % (kind, line))
 
 
 if __name__ == "__main__":

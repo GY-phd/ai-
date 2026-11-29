@@ -14,10 +14,15 @@ on the presence of a link.
 from __future__ import annotations
 
 import re
+import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import secret_scan  # noqa: E402
+
 PKG = ROOT / "提交材料_20261125"
 
 LINK_RE = re.compile(r"https://pan\.baidu\.com/s/([A-Za-z0-9]+)")
@@ -69,7 +74,13 @@ class TestNetDiskLinkIsConsistent:
         assert LINK_RE.search(body), "作品文档里没有网盘链接"
 
     def test_no_api_key_leaked_into_the_package(self):
+        """No credential in the delivery package.
+
+        The check is by **shape**, not by a list of known keys: a
+        rotated key has to be caught the day it is written.
+        """
         for path in _text_files():
             body = path.read_text(encoding="utf-8", errors="replace")
-            assert "8Y2TYLhjvLG8PyAr25Il1" not in body, path.name
-            assert "trio_4p7Nl7jB8p48twyFqagXQ1lsthaJrYzI2ImwH" not in body, path.name
+            for kind, _matched, line in secret_scan.scan_text(body):
+                raise AssertionError("%s carries a %s secret at line %d"
+                                     % (path.name, kind, line))

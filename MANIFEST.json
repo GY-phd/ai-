@@ -1,8 +1,8 @@
 {
   "name": "zhixun-engine-b",
   "contains_model_weights": false,
-  "total_bytes": 10747328,
-  "file_count": 518,
+  "total_bytes": 10766625,
+  "file_count": 521,
   "note": "Weights are intentionally absent; the harness regenerates them from the data package at evaluation time.",
   "digest_form": "sha256 over the canonical form of the file (LF line endings, binary payloads untouched), so the digest and the recorded size are the same on every platform.",
   "files": {
@@ -567,8 +567,12 @@
       "sha256": "88810b182a7e35267babb7c2d4ac0f8352236a4ee3cb87190145140563906659"
     },
     "docs/PLATFORM_RUN_20261124_V8_FAILURE.md": {
-      "bytes": 10789,
-      "sha256": "dc3efd9d8d1f3769f4911a27563f3af4efbefbd852f46e937f58720af32d0cc6"
+      "bytes": 12448,
+      "sha256": "319ad6cb22ab38200ed1b1461298ba646b149ca1163e37f4cbc824e3c53e399a"
+    },
+    "docs/PLATFORM_SAMPLER_PATH_RECHECK_20261129.md": {
+      "bytes": 4831,
+      "sha256": "c5606090337ac29b3a856d072db24125ee9e665f9d96f71d522f94a9bade614d"
     },
     "docs/RUNBOOK.md": {
       "bytes": 7197,
@@ -651,8 +655,8 @@
       "sha256": "b218dd2bf1230aa184b4c3b1302c2f2730688f8a97f41ddf029cda96b784290b"
     },
     "docs/平台提交表单填写指南.md": {
-      "bytes": 25690,
-      "sha256": "b17aa163916d06e5fc9b54bba09aca9478d77207cd94f3a1b334ef0de8d37688"
+      "bytes": 27897,
+      "sha256": "f3788be6fde1031b298258672eb7d9e156b0bb8cf214316d5b927a6888fc6829"
     },
     "docs/平台正式评测复盘_48分根因.md": {
       "bytes": 14856,
@@ -683,8 +687,8 @@
       "sha256": "2c94a062be4d61db39ea6f1764acc9ec9eda877e0c97276d9f4548e4639db5b2"
     },
     "docs/最新技术成果与技术总览.md": {
-      "bytes": 35676,
-      "sha256": "7dc3f765702171a8d8d219989dde406038587759f45394d7df3c229b10af3f9f"
+      "bytes": 36255,
+      "sha256": "fccd15e94613bdeca41b8ac20f325feeaa12c3128dfc202e4d584baf30523b5b"
     },
     "docs/来源声明.md": {
       "bytes": 4989,
@@ -1667,8 +1671,8 @@
       "sha256": "494ff0029f319c503eb3b53fb77a44835390019b934cb7c605baaf92119b8ffd"
     },
     "tests/test_merged_experiment_record.py": {
-      "bytes": 5281,
-      "sha256": "8dd8933e66edeea9068feb770a94289f1571a32ba30478990bce98592d9a8368"
+      "bytes": 5515,
+      "sha256": "288ea9e50bb01900079ad822c8bcd759ba3980a02bd418d858ff39d5f94867dd"
     },
     "tests/test_migration.py": {
       "bytes": 6245,
@@ -1691,8 +1695,8 @@
       "sha256": "4efd59b2a0c669019c5204e2328a36061ecef0cf8eeefe0dc6c087a3b9f38833"
     },
     "tests/test_netdisk_link_consistency.py": {
-      "bytes": 2924,
-      "sha256": "b84ae7fc77d517885d8152924d271b9c3a52d7e2fc0e3aea8d14da9fd081b1df"
+      "bytes": 3252,
+      "sha256": "21089765bb969e7736d30edefd8ddabf815a752266b82304656873b052d6b90a"
     },
     "tests/test_policy.py": {
       "bytes": 2301,
@@ -1713,6 +1717,10 @@
     "tests/test_sample_weight.py": {
       "bytes": 5898,
       "sha256": "e29c4c73e1bc4de6f8c5a075e7858e49727f5052975498cd6a07a173d6516fea"
+    },
+    "tests/test_secret_scan.py": {
+      "bytes": 4841,
+      "sha256": "1768be5848711e83ff541e843cc6958faf70a7692481fbec1196954c4aeca613"
     },
     "tests/test_selection_conjunction.py": {
       "bytes": 7765,
@@ -1747,8 +1755,8 @@
       "sha256": "e7faca563b351c767a7582bfe3d7984f1d21721ebb9a43faf8c4a9cf6ac907d9"
     },
     "tools/build_docker_image.py": {
-      "bytes": 53275,
-      "sha256": "d3ec672c3bbe3c594b72e527f96f9d46b16076a46a2667fec6ff25e028f83bdd"
+      "bytes": 53310,
+      "sha256": "526d13122f373b62ec724ef02b6c908d84eda43b68b63e17dcceb6da31d8cf8b"
     },
     "tools/build_experiment_record_pdf.py": {
       "bytes": 1534,
@@ -1819,8 +1827,8 @@
       "sha256": "13be5d00057db5721a1c19d73413a4bd9c294d867a675fd93037e000d7cc0cc4"
     },
     "tools/check_submission_package.py": {
-      "bytes": 7949,
-      "sha256": "3a59bdc1e191caa761f768ef0aaedc147bf6742f38fdd2bebbd70e9358f72f55"
+      "bytes": 7987,
+      "sha256": "0b4fa36202fefb29af52690222b1b0613e497c779a8b3040fa043639d40f5bb3"
     },
     "tools/choose_profile_b_target.py": {
       "bytes": 5490,
@@ -1883,8 +1891,8 @@
       "sha256": "b1c6cb1a3d1cac6b62c05ad10d3fad80a6e5f6224bb19fb5ec08f8213a744e1d"
     },
     "tools/refresh_manifest.py": {
-      "bytes": 9495,
-      "sha256": "42936933b419c11b761187eece136ebae87c466c6b8c6df8c1373c95838a421a"
+      "bytes": 9530,
+      "sha256": "bb5dbdde0afbf81978ce0b0961ea6262b0386a108e729af3a2b8079b3ec18d68"
     },
     "tools/rename_baseline_term.py": {
       "bytes": 2739,
@@ -1929,6 +1937,10 @@
     "tools/scan_for_secrets.py": {
       "bytes": 4054,
       "sha256": "93d4961502772a3cc7e2bb84ccead4af64c164d0e40f7ae1719642e6bf8705f4"
+    },
+    "tools/secret_scan.py": {
+      "bytes": 4510,
+      "sha256": "579cf846e841ab08abbdcea37d7faaf441b9e75a9baabf48f7cf0deb2ea52bae"
     },
     "tools/show_run.py": {
       "bytes": 2661,
