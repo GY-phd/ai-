@@ -158,6 +158,49 @@ class Adapter:
         """
         return 1.0
 
+    def epoch_growth(self, hypothesis):
+        """How the epoch budget changes from one round to the next.
+
+        The round's budget must be **different** every time a hypothesis
+        is repeated - the same strategy with the same budget from the
+        same parent produces the same numbers, and the round would be a
+        repetition dressed up as an experiment.  The *direction* of the
+        change is a **measurement**, and each profile states its own.
+
+        ``None`` (the default) means "no statement", and the loop keeps
+        its historical flat step of ten.
+
+        A negative value means the budget **falls** as the run goes on.
+        That is the right shape when a profile's leave-one-unit-out
+        study measured that a longer schedule is *worse* on units the
+        model never saw: the schedule should then shorten, not lengthen.
+
+        See ``profile_a.GasAdapter.epoch_growth`` and
+        ``profile_b.BearingAdapter.epoch_growth`` for the measurements.
+        """
+        return None
+
+    def epoch_base(self, hypothesis):
+        """The epoch budget this hypothesis starts from, or ``None``.
+
+        The historical base budget lives in one table in
+        ``strategies.epoch_budget``, shared by every profile.  That
+        table cannot express what a profile's own study measured,
+        because the right budget is **per hypothesis**: the drift
+        study for profile A (``tools/tune_a_drift.py``) found that the
+        column compression keeps improving as the schedule grows while
+        every other recipe in the same bank degrades from the first
+        extra epoch onwards.
+
+        One base for the whole profile would have to compromise between
+        two opposite curves.  So a profile may state a base for one
+        hypothesis, and the table keeps the rest.
+
+        ``None`` (the default) means "no statement", and the shared
+        table applies.
+        """
+        return None
+
     def learning_rate(self):
         """The rate a round trains at, or ``None`` to inherit the parent's.
 

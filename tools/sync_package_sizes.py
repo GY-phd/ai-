@@ -34,7 +34,7 @@ def main():
     record_pdf = record_folder / "云端实验记录.pdf"
     record_txt = record_folder / "云端实验记录.txt"
     swanlab = record_folder / "原始证据" / "swanlab"
-    zip_path = PKG / "06_源码与依赖" / "智训引擎-源码包-v10.zip"
+    zip_path = PKG / "06_源码与依赖" / "智训引擎-源码包-v13.zip"
 
     swan_bytes = sum(p.stat().st_size for p in swanlab.glob("*.jsonl"))
 

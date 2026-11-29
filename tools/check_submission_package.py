@@ -94,7 +94,7 @@ ROWS = [
     (36, "云端实验记录", "03_云端实验记录/云端实验记录.pdf", "pdf", 50 * MB),
     (37, "系统运行说明文档", "04_系统运行说明文档/系统运行说明文档.pdf", "pdf", 10 * MB),
     (38, "项目说明书", "05_项目说明书/项目说明书.pdf", "pdf", 10 * MB),
-    (40, "项目源代码", "06_源码与依赖/智训引擎-源码包-v10.zip", "zip", 50 * MB),
+    (40, "项目源代码", "06_源码与依赖/智训引擎-源码包-v13.zip", "zip", 50 * MB),
 ]
 
 
@@ -177,7 +177,7 @@ def main():
             problems.append("网盘链接 docx 没有携带镜像的真实大小")
 
     # The source package must not carry the hidden test set or a key.
-    zip_path = PKG / "06_源码与依赖" / "智训引擎-源码包-v10.zip"
+    zip_path = PKG / "06_源码与依赖" / "智训引擎-源码包-v13.zip"
     if zip_path.exists():
         with zipfile.ZipFile(zip_path) as z:
             names = z.namelist()

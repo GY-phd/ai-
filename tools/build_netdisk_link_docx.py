@@ -180,7 +180,7 @@ def _build_without_python_docx(archive, out, hexdigest, size, mib):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    archive = ROOT / "zhixun-engine-linux-amd64-v10.tar"
+    archive = ROOT / "zhixun-engine-linux-amd64-v13.tar"
     if archive.is_file():
         # The package copy is what the rule refers to; make sure the two
         # are the same bytes before the document describes either.

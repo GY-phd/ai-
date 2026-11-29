@@ -276,7 +276,7 @@ def check_reproducible(run: pathlib.Path) -> dict:
     problems = []
     rows = []
     archives = [
-        ROOT / "zhixun-engine-linux-amd64-v10.tar",
+        ROOT / "zhixun-engine-linux-amd64-v13.tar",
         ROOT / "提交材料_20261125" / "02_Harness系统镜像" / "zhixun-engine-linux-amd64.tar",
     ]
     archives = [p for p in archives if p.is_file()]

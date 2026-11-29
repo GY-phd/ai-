@@ -18,12 +18,12 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "提交材料_20261125" / "02_Harness系统镜像"
-LOCAL = ROOT / "zhixun-engine-linux-amd64-v10.tar"
+LOCAL = ROOT / "zhixun-engine-linux-amd64-v13.tar"
 
 # (the archive, the name the sidecar must refer to)
 TARGETS = [
     (PACKAGE / "zhixun-engine-linux-amd64.tar", "zhixun-engine-linux-amd64.tar"),
-    (LOCAL, "zhixun-engine-linux-amd64-v10.tar"),
+    (LOCAL, "zhixun-engine-linux-amd64-v13.tar"),
 ]
 
 

@@ -60,6 +60,65 @@ def for_profile(profile_key):
 
 
 # --------------------------------------------------------------------- plans
+def _hypothesis_key(record):
+    """The hypothesis key a history record carries, wherever it lives.
+
+    Why this has to be a resolver and not a ``record["hypothesis"]`` lookup
+    ------------------------------------------------------------------
+    The platform's history record does **not** carry the hypothesis key.
+    Its ``hypothesis`` field carries the hypothesis's **claim sentence** -
+    the round's own declaration, which is what the platform shows in the
+    report - and the key lives beside it, in
+    ``configuration["hypothesis"]``.
+
+    Reading ``record["hypothesis"]`` therefore never matched a key, so
+    ``build_plan`` believed that **nothing had ever been tried** and
+    proposed the same first hypothesis in every round.  The platform's
+    own 2026-11-29 run (trial ``企-1``, run
+    ``85e321988d2c8fb963d7e591d63558c8``) is the evidence: profile A ran
+    ``more-data-helps`` in all ten rounds, profile B in all ten rounds,
+    and profile C ran ``the-degradation-is-relative`` in all ten rounds.
+    The bank's other six hypotheses were never tried, so the run was ten
+    repetitions of one experiment rather than the ten-round experiment
+    the rules ask for.
+
+    The offline rehearsal did not show this, because its own host
+    carries the key in the ``hypothesis`` field - the shape
+    ``tools/run_harness_offline.py`` writes.  The rehearsal therefore
+    tested a shape the platform never sends.
+
+    The resolver reads the key from **every** place it can live, so the
+    plan is correct whichever shape the host sends:
+
+    * ``configuration["hypothesis"]`` - the platform's own record;
+    * ``hypothesis`` when it already *is* a key;
+    * ``hypothesis`` when it is a claim sentence, matched back to the
+      bank by the claim text.
+
+    The last case is what makes the resolver robust rather than
+    merely tolerant: it means a host that sends only the claim still
+    advances the bank.
+    """
+    if not isinstance(record, dict):
+        return None
+    configuration = record.get("configuration")
+    if isinstance(configuration, dict):
+        nested = configuration.get("hypothesis")
+        if isinstance(nested, str) and nested:
+            return nested
+    direct = record.get("hypothesis")
+    if not isinstance(direct, str) or not direct:
+        return None
+    # Already a key.
+    if direct in {item.key for item in BANK}:
+        return direct
+    # A claim sentence: match it back to the bank.
+    for item in BANK:
+        if item.claim == direct:
+            return item.key
+    return None
+
+
 def build_plan(profile_key, round_index, history, adapter=None):
     """Choose the strategy for one round.
 
@@ -118,7 +177,8 @@ def build_plan(profile_key, round_index, history, adapter=None):
     model, which is the only remaining change that can still help.
     """
     adapter = adapter or get_adapter(profile_key)
-    tried = {record.get("hypothesis") for record in history}
+    tried = {_hypothesis_key(record) for record in history}
+    tried.discard(None)
     for hypothesis in adapter.hypotheses():
         if hypothesis.key not in tried:
             return hypothesis
@@ -626,47 +686,69 @@ def epoch_budget(hypothesis, round_index, wall_seconds=None, adapter=None):
             "the-scale-is-swamping-the-signal": 60,
             "the-rare-class-needs-the-loss-to-notice-it": 60}
     count = base.get(hypothesis.key, 30)
-    # Each round gets a larger budget than the last, but never without
-    # bound: the tenth round is not allowed to run ten times as long.
-    # The growth is **strictly increasing**, because a repeated hypothesis
-    # must still be a *different* experiment: the same strategy with the
-    # same budget from the same parent would produce the same numbers,
-    # and the second round would be a repetition dressed up as an
-    # experiment rather than an experiment at all.
-    count += (round_index - 1) * _epoch_step(hypothesis)
+    # A profile may state a **per-hypothesis** base, because the right
+    # budget is not a property of the profile but of the recipe.  The
+    # drift study for profile A (``tools/tune_a_drift.py``) measured
+    # two opposite curves inside one bank: the column compression keeps
+    # improving as the schedule grows, while every other recipe in the
+    # same bank degrades from the first extra epoch onwards.  One base
+    # for the whole profile would have to compromise between the two,
+    # so the profile states its own.
+    if adapter is not None:
+        stated = adapter.epoch_base(hypothesis)
+        if stated is not None:
+            count = int(stated)
+    # Each round gets a budget of its own, and the **direction** of the
+    # change is the profile's decision, not a global one.
+    #
+    # The rule "a repeated hypothesis must still be a different
+    # experiment" needs a budget that changes from round to round; it
+    # does not say which way it has to change.  For profile C the
+    # measured direction is **up** - the epoch curve is not monotone and
+    # the gain only appears from 40 epochs on - so C's schedule climbs.
+    # For profile A the measured direction is **down**: a longer
+    # schedule is *worse* on the batches the model never saw.  For
+    # profile B the direction is **up** as well, but for the opposite
+    # reason: the ten rounds compose, so the *cumulative* budget is
+    # what decides whether the chain of adopted candidates has fitted
+    # the RUL curve at all.  See ``Adapter.epoch_growth`` for those
+    # measurements.
+    #
+    # The growth is therefore delegated to the adapter, which states the
+    # direction its own study measured.  A profile with no statement
+    # keeps the historical flat step of ten.
+    count += (round_index - 1) * _epoch_step(hypothesis, adapter)
     count = int(min(count, 150))
+    # A falling schedule must not reach zero: the model has to train for
+    # the round to be an experiment at all.  The floor is one epoch, and
+    # the profile that falls declares a step small enough to stay well
+    # clear of it (profile A reads 69 down to 12 on its repeated
+    # rounds).
+    count = max(1, count)
     if adapter is not None:
         count = max(1, int(count * float(adapter.epoch_scale())))
     return count
 
 
-def _epoch_step(hypothesis):
+def _epoch_step(hypothesis, adapter=None):
     """The per-round growth of the epoch budget.
 
-    The budget has to be **strictly increasing** across the run, because
+    The budget has to be **strictly changing** across the run, because
     a repeated hypothesis must still be a *different* experiment: the
     same strategy with the same budget from the same parent produces
     the same numbers, and the second round would be a repetition dressed
     up as an experiment.
 
-    A flat step of ten per round does not satisfy that for the
-    degradation hypothesis at a base of 85: the schedule reaches the
-    150-epoch cap at round 8, and rounds 9 and 10 then repeat the
-    capped value - a repetition, not an experiment.  The step is
-    therefore **derived** rather than fixed: the schedule is spread
-    evenly across the ten rounds of a run so that the last round lands
-    just under the cap and no two rounds share a budget.
-
-    For the degradation hypothesis that gives a step of
-    ``(150 - 85) // 9 = 7``, and profile C - which halves the budget -
-    reads 42, 46, 49, 53, 56, 60, 63, 67, 70, 74.  Every value is
-    inside the measured 40-to-80-epoch interval where the held-out
-    study says the gain saturates, every value is distinct, and none
-    reaches the cap.
-
-    The other hypotheses keep the flat step of ten, which their bases
-    (30, 40 and 60) reach the cap with cleanly.
+    The **direction** is the adapter's.  A profile whose study measured
+    that a longer schedule is *worse* on units the model never saw
+    states that, and its budget falls instead of climbing; a profile
+    whose ten rounds compose - so the cumulative budget is what matters
+    - states that its budget climbs.  See ``Adapter.epoch_growth``.
     """
+    if adapter is not None:
+        step = adapter.epoch_growth(hypothesis)
+        if step is not None:
+            return int(step)
     if hypothesis.key != "the-degradation-is-relative":
         return 10
     return max(1, (150 - 85) // 9)

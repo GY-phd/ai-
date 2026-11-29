@@ -149,6 +149,84 @@ class AdapterContractTest(unittest.TestCase):
             self.assertLessEqual(width, MAX_HIDDEN)
             self.assertGreaterEqual(width, 1)
 
+    def test_a_capacity_migration_is_not_a_no_op(self):
+        """A's capacity hypothesis has to actually change the model.
+
+        The parent checkpoint for profile A has 32 hidden units.  A
+        target of 32 would make ``Model.resize`` return
+        ``{"migrated": False}``, so the round would change nothing and
+        the hypothesis could neither pass nor fail - an experiment that
+        cannot test anything.
+        """
+        a = adapters.get("A")
+        self.assertNotEqual(a.resize_hidden("classification"), 32)
+        self.assertEqual(a.resize_hidden("classification"), 16)
+
+    def test_a_leads_with_the_measured_best_recipe(self):
+        """The bank order is a measurement, not a preference.
+
+        The drift study (``tools/tune_a_drift.py``) found the column
+        compression the only recipe that improves the batches the parent
+        has never seen, so it goes first.
+        """
+        bank = adapters.get("A").hypotheses()
+        self.assertEqual(bank[0].key, "the-scale-is-swamping-the-signal")
+
+    def test_a_states_a_base_budget_for_the_compression_only(self):
+        """One base for the whole profile would have to compromise.
+
+        The compression keeps improving as the schedule grows while
+        every other recipe degrades, so the two cannot share a base.
+        """
+        a = adapters.get("A")
+        compression = [h for h in a.hypotheses()
+                       if h.key == "the-scale-is-swamping-the-signal"][0]
+        self.assertEqual(a.epoch_base(compression), 90)
+        for hypothesis in a.hypotheses():
+            if hypothesis.key != compression.key:
+                self.assertIsNone(a.epoch_base(hypothesis))
+
+    def test_b_leads_with_the_learning_rate_and_declares_a_long_base(self):
+        bank = adapters.get("B").hypotheses()
+        self.assertEqual(bank[0].key, "the-parent-was-left-unconverged")
+        b = adapters.get("B")
+        rate = [h for h in bank if h.key == "the-parent-was-left-unconverged"][0]
+        self.assertEqual(b.epoch_base(rate), 90)
+
+    def test_a_falls_and_b_climbs(self):
+        """The two directions are measured, and they differ.
+
+        A's leave-one-batch-out study measured that a *longer* schedule
+        is worse on the batches the model never saw, so A's budget
+        falls.  B's rounds compose - an adopted candidate becomes the
+        next round's parent - so the *cumulative* budget is what
+        decides whether the chain has fitted the RUL curve, and B's
+        budget climbs.
+        """
+        self.assertEqual(adapters.get("A").epoch_growth(None), -3)
+        self.assertEqual(adapters.get("B").epoch_growth(None), 7)
+
+    def test_b_climb_does_not_saturate_the_epoch_cap(self):
+        """A repeated hypothesis must still be a *different* experiment.
+
+        Once profile B's bank is exhausted the planner falls back to
+        the first hypothesis, so the last rounds try the learning-rate
+        recipe again.  Those rounds are only different experiments if
+        their budgets differ, so the step must not push them all to
+        the 150-epoch cap.
+        """
+        from contest_baselines.strategies import build_plan, epoch_budget
+        b = adapters.get("B")
+        history = []
+        budgets = []
+        for index in range(1, 11):
+            hypothesis = build_plan("B", index, history, adapter=b)
+            history.append({"configuration": {"hypothesis": hypothesis.key}})
+            budgets.append(epoch_budget(hypothesis, index, adapter=b))
+        self.assertEqual(len(set(budgets)), 10,
+                         "two rounds share a budget: %s" % budgets)
+        self.assertTrue(all(1 <= value <= 150 for value in budgets))
+
     def test_only_c_declares_a_truncated_test_horizon(self):
         # C's hidden protocol is a truncated sequence; A and B keep the
         # full validation split as their protocol, so their selection

@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # the platform's upload form and the package folder use; the versioned
 # one is the local build product.
 ARCHIVES = (
-    "zhixun-engine-linux-amd64-v10.tar",
+    "zhixun-engine-linux-amd64-v13.tar",
     "提交材料_20261125/02_Harness系统镜像/zhixun-engine-linux-amd64.tar",
 )
 

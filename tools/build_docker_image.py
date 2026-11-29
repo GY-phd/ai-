@@ -821,6 +821,34 @@ def build(out_path: Path, tag: str, cache: Path, keep_cache: bool) -> int:
     return 0
 
 
+def _wheel_is_intact(path: Path) -> bool:
+    """Is this wheel file a complete, readable ZIP archive?
+
+    A wheel is a ZIP, so the central directory is the test: if the file
+    opens and lists its members, the download finished.  A truncated
+    download does not, which is the case worth catching - a file whose
+    length happens to match the index but whose archive is short would
+    otherwise fail much later, while the image is being written, with an
+    error that says nothing about the cause.
+    """
+    import zipfile
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            if not names:
+                return False
+            # Read the last member's tail: the central directory is
+            # parsed by the open above, and this catches a file whose
+            # directory is present but whose payload is not.
+            info = archive.getinfo(names[-1])
+            with archive.open(info) as handle:
+                while handle.read(1024 * 1024):
+                    pass
+    except Exception:  # noqa: BLE001 - any failure means "not intact"
+        return False
+    return True
+
+
 def _download_wheel(package: str, target: Path) -> Path:
     """Fetch one linux/amd64 wheel for CPython 3.12 straight from PyPI.
 
@@ -838,8 +866,33 @@ def _download_wheel(package: str, target: Path) -> Path:
 
     name = package.split(">")[0].split("<")[0].split("=")[0].split("[")[0].strip()
     url = "https://pypi.org/pypi/%s/json" % name
-    with _urllib_request.urlopen(url, timeout=120) as response:
-        payload = _json.loads(response.read())
+
+    # The index is queried **with retries**, because the network here
+    # drops TLS connections without warning - and a failed index query
+    # would fail the whole build even though the wheel it would have
+    # pointed at is already cached and intact.
+    payload = None
+    last = None
+    for attempt in range(8):
+        try:
+            with _urllib_request.urlopen(url, timeout=120) as response:
+                payload = _json.loads(response.read())
+            break
+        except Exception as exc:  # noqa: BLE001 - the network flakes
+            last = exc
+            time.sleep(2 + attempt * 2)
+    if payload is None:
+        # The index is unreachable.  A cached wheel for this package is
+        # still good enough - the build does not need the index when the
+        # file is already on disk and intact.
+        cached = sorted(target.glob("*.whl")) if target.is_dir() else []
+        intact = [path for path in cached if _wheel_is_intact(path)]
+        if intact:
+            log("  the PyPI index is unreachable (%s); using the cached %s"
+                % (last, intact[0].name))
+            return intact[0]
+        raise RuntimeError("could not reach the PyPI index for %s: %s"
+                           % (name, last))
     candidates = []
     for release in payload.get("releases", {}).values():
         for entry in release:
@@ -865,10 +918,31 @@ def _download_wheel(package: str, target: Path) -> Path:
     filename, entry = sorted(candidates, key=sort_key)[0]
     download = entry["url"]
     total = entry.get("size")
-    log("  fetching %s (%.1f MiB)" % (filename, (total or 0) / 1024 / 1024))
 
     target.mkdir(parents=True, exist_ok=True)
     path = target / filename
+
+    # A wheel that is already cached is **verified**, not re-downloaded.
+    # The PyPI index reports a size, but a download that was cut short by
+    # a flaky network leaves a file whose length happens to match while
+    # its ZIP central directory is missing - and the failure then shows
+    # up much later as an unexplained error while the image is being
+    # written.  A ZIP that opens and lists its members is intact, so that
+    # is what the cache is checked against.
+    if path.is_file() and _wheel_is_intact(path):
+        if total is None or path.stat().st_size == total:
+            log("  reusing the cached %s (%.1f MiB)"
+                % (filename, path.stat().st_size / 1024 / 1024))
+            return path
+        log("  the cached %s is intact but its size differs from the "
+            "index; downloading it again" % filename)
+        path.unlink()
+    elif path.is_file():
+        log("  the cached %s is truncated; downloading it again" % filename)
+        path.unlink()
+
+    log("  fetching %s (%.1f MiB)" % (filename, (total or 0) / 1024 / 1024))
+
     last = None
     for attempt in range(10):
         have = path.stat().st_size if path.is_file() else 0

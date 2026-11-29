@@ -154,8 +154,8 @@ zhixun-engine-linux-amd64.tar.sha256
 # The versioned copy of the same archive.  It is 174 MB, which is past
 # GitHub's per-file limit, and it is delivered through the net-disk
 # link instead.
-zhixun-engine-linux-amd64-v10.tar
-zhixun-engine-linux-amd64-v10.tar.sha256
+zhixun-engine-linux-amd64-v13.tar
+zhixun-engine-linux-amd64-v13.tar.sha256
 
 # The submission package carries the same 174 MB tar plus a source zip;
 # it is a delivery bundle, not repository content.

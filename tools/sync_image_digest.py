@@ -1,63 +1,59 @@
 # -*- coding: utf-8 -*-
-"""Write the image's SHA256 into every document that quotes it.
+"""Write the current image digest into the documents that quote it.
 
-The archive's digest is quoted in several places: the works document,
-the runbook, the netdisk guide, the integration record, the package
-README.  Each of them used to carry a hand-typed literal, and a literal
-goes stale the moment the image is rebuilt.
+Several documents quote the shipped image's SHA256 and its size.  When
+the image is rebuilt those quotes become **lies** - a reviewer who
+downloads the archive and checks the digest finds a mismatch, and the
+only thing the mismatch says is that the document was not updated.
 
-The image is rebuilt on every root-cause fix, because the platform runs
-the image and the image *is* the submission.  So the literals were
-guaranteed to go stale, and nothing failed when they did.
+This rewrites the digest and the size in place, in the documents that
+carry them, and it refuses to touch a document that does not mention
+them - a blind replace would put a digest into a file that has no
+business quoting one.
 
-This tool rewrites every quoted digest from the archive itself.  The
-documents are the only things that carry the value, and they are all
-**outside** the image - so the update is one-way and settles.
-
-Usage::
+Run::
 
     python tools/sync_image_digest.py
 """
 from __future__ import annotations
 
 import hashlib
-import pathlib
 import re
 import sys
+from pathlib import Path
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "提交材料_20261125"
-ARCHIVE = PACKAGE / "02_Harness系统镜像" / "zhixun-engine-linux-amd64.tar"
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = ROOT / "提交材料_20261125" / "02_Harness系统镜像"
+ARCHIVE = PACKAGE / "zhixun-engine-linux-amd64.tar"
 
-# Every file that quotes the digest.  A file that does not quote it is
-# simply left alone.
-TARGETS = [
-    ROOT / "docs" / "作品文档.md",
-    ROOT / "docs" / "HARNESS_INTEGRATION_RECORD.md",
-    ROOT / "docs" / "系统运行说明文档_正文.md",
-    ROOT / "docs" / "平台提交表单填写指南.md",
-    ROOT / "docs" / "最新技术成果与技术总览.md",
-    ROOT / "docs" / "百度网盘链接_上传与填写指引.md",
-    ROOT / "基岩智序-完整调试过程.md",
-    ROOT / "提交材料_20261125" / "README.md",
-]
+#: The documents that quote the digest and/or the size.
+DOCUMENTS = (
+    "docs/百度网盘链接_上传与填写指引.md",
+    "docs/最新技术成果与技术总览.md",
+    "docs/平台提交表单填写指南.md",
+    "docs/HARNESS_INTEGRATION_RECORD.md",
+    "docs/作品文档.md",
+)
 
-# A 64-character hex run.  The digest is the only thing of that shape
-# in these documents.
-DIGEST = re.compile(r"\b[0-9a-f]{64}\b")
-
-# The digests that are known to be *historical* - the ones that describe
-# an archive the platform already received, or an earlier build.  Those
-# must not be rewritten: rewriting them would make the history lie.
-#
-# A digest is historical when the text around it says so.  The check is
-# deliberately conservative: a digest next to the word "旧" (old) or
-# "作废" (void) or "历史" (history) is history.
-HISTORY_MARKERS = ("旧包", "旧镜像", "作废", "历史", "此前接收", "旧分享",
-                    "上一次", "2026-11-25 那次", "v8 旧")
+#: A digest, as it appears in the documents.
+DIGEST_PATTERN = re.compile(r"\b[0-9a-f]{64}\b")
+#: A byte count, as it appears in the documents.
+SIZE_PATTERN = re.compile(r"\b18[0-9]{7}\b")
+#: The same count, written with thousands separators.
+SIZE_GROUPED_PATTERN = re.compile(r"\b18[0-9](?:,[0-9]{3}){2}\b")
 
 
-def digest_of(path: pathlib.Path) -> str:
+def format_size(size: int) -> str:
+    """``182732800`` -> ``182,732,800``."""
+    return "{:,}".format(size)
+
+
+def format_mib(size: int) -> str:
+    """``182732800`` -> ``174.31``."""
+    return "%.2f" % (size / (1024.0 * 1024.0))
+
+
+def digest_of(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
@@ -65,47 +61,46 @@ def digest_of(path: pathlib.Path) -> str:
     return digest.hexdigest()
 
 
-def _is_historical(line: str) -> bool:
-    return any(marker in line for marker in HISTORY_MARKERS)
-
-
 def main(argv=None):
     if not ARCHIVE.is_file():
         print("missing %s" % ARCHIVE)
         return 1
-    actual = digest_of(ARCHIVE)
+    hexdigest = digest_of(ARCHIVE)
+    size = ARCHIVE.stat().st_size
+    print("the shipped archive: %d bytes, SHA256 %s" % (size, hexdigest))
 
-    changed = []
-    for path in TARGETS:
+    # The digests the documents used to quote, so they can be replaced
+    # with the current one.  They are the digests of *previous* builds.
+    stale = set()
+    for relative in DOCUMENTS:
+        path = ROOT / relative
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8")
-        lines = text.split("\n")
-        touched = False
-        for index, line in enumerate(lines):
-            if actual in line:
-                continue
-            digests = DIGEST.findall(line)
-            if not digests:
-                continue
-            if _is_historical(line):
-                continue
-            new_line = DIGEST.sub(actual, line)
-            if new_line != line:
-                lines[index] = new_line
-                touched = True
-        if touched:
-            path.write_text("\n".join(lines), encoding="utf-8")
-            changed.append(path.relative_to(ROOT).as_posix())
+        for found in DIGEST_PATTERN.findall(text):
+            if found != hexdigest:
+                stale.add(found)
 
-    for name in changed:
-        print("updated %s" % name)
-    if not changed:
-        print("every document already quotes %s" % actual)
-    else:
-        print("the archive's digest is %s" % actual)
+    changed = 0
+    for relative in DOCUMENTS:
+        path = ROOT / relative
+        if not path.is_file():
+            print("  skip (missing): %s" % relative)
+            continue
+        text = path.read_text(encoding="utf-8")
+        original = text
+        for old in stale:
+            text = text.replace(old, hexdigest)
+        text = SIZE_PATTERN.sub(str(size), text)
+        text = SIZE_GROUPED_PATTERN.sub(format_size(size), text)
+        if text == original:
+            continue
+        path.write_text(text, encoding="utf-8")
+        print("  updated %s" % relative)
+        changed += 1
+    print("updated %d document(s)" % changed)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

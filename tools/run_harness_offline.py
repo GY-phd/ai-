@@ -297,6 +297,15 @@ def _ledger_entry(host, dataset_key, round_index):
     The participant's own ``finish`` frame already carries most of it;
     this function copies it through and adds the pieces the frame
     leaves implicit.
+
+    The ``hypothesis`` field is the **claim sentence**, and the key
+    travels beside it in ``configuration`` - which is exactly the shape
+    the platform's own history records use.  The rehearsal used to send
+    the key in ``hypothesis`` instead, and that difference is what hid a
+    real defect: the platform never matches the claim against a key, so
+    on the platform the plan believed that nothing had ever been tried
+    and repeated the same hypothesis in all ten rounds.  The rehearsal
+    now sends the platform's shape, so the defect cannot hide again.
     """
     record = host.finished or {}
     configuration = record.get("configuration") or {}
@@ -306,6 +315,7 @@ def _ledger_entry(host, dataset_key, round_index):
         "dataset_key": dataset_key,
         "task": configuration.get("task"),
         "hypothesis": configuration.get("hypothesis"),
+        "hypothesis_claim": record.get("hypothesis") or "",
         "adopted": configuration.get("adopted"),
         "validation_before": configuration.get("validation_before"),
         "validation_after": configuration.get("validation_after"),
@@ -344,6 +354,31 @@ def _ledger_entry(host, dataset_key, round_index):
     entry["model_calls"] = len(record.get("model_call_ids") or [])
     entry["decision"] = "adopted" if configuration.get("adopted") else "refuted"
     return entry
+
+
+def _history_record(entry):
+    """The history record the next round is **given**, in the platform's shape.
+
+    The platform's history record carries the hypothesis's **claim
+    sentence** in ``hypothesis`` and the key beside it in
+    ``configuration["hypothesis"]``.  The rehearsal used to send the key
+    in ``hypothesis``, and that difference is what hid a real defect: on
+    the platform the plan's "what has already been tried" test never
+    matched, so the same hypothesis was proposed in all ten rounds and
+    the run was ten repetitions of one experiment.  The rehearsal now
+    sends the platform's shape, so the defect cannot hide again.
+    """
+    return {
+        "id": entry.get("id"),
+        "hypothesis": entry.get("hypothesis_claim") or "",
+        "configuration": {
+            "hypothesis": entry.get("hypothesis"),
+            "epochs": entry.get("epochs"),
+            "learning_rate": entry.get("learning_rate"),
+            "batch_size": entry.get("batch_size"),
+            "adopted": entry.get("adopted"),
+        },
+    }
 
 
 def _falsifier_of(dataset_key, hypothesis_key):
@@ -427,7 +462,11 @@ def main(argv=None):
                 raise SystemExit("round %d of %s failed: %s\n%s"
                                  % (round_index, key, host.failure, host.stderr_text))
             entry = _ledger_entry(host, key, round_index)
-            history.append(entry)
+            # The next round is given the history in the **platform's
+            # shape**, so the rehearsal exercises the same "what has
+            # already been tried" test the platform applies.  See
+            # ``_history_record``.
+            history.append(_history_record(entry))
 
             # Advance the parent when the round's candidate was adopted.
             candidate_dir = work / "work" / ("candidate-round-%d" % round_index)

@@ -33,6 +33,7 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 
+from contest_baselines.adapters import get as get_adapter  # noqa: E402
 from contest_baselines.model import Model  # noqa: E402
 from contest_baselines.strategies import (  # noqa: E402
     BANK, build_plan, epoch_budget, for_profile, prepare)
@@ -162,7 +163,24 @@ class PlanTest(unittest.TestCase):
     def test_the_first_plan_is_the_cheapest_hypothesis(self):
         history = []
         first = build_plan("A", 1, history)
-        self.assertEqual(first.key, "more-data-helps")
+        self.assertEqual(first.key, "the-scale-is-swamping-the-signal")
+
+    def test_the_first_plan_leads_with_the_measured_best_recipe(self):
+        """Profile A opens with the recipe the drift study supports.
+
+        The study (``tools/tune_a_drift.py``) continued the official
+        parent on ``b01`` and scored the result on the batches the
+        parent never saw.  The column compression was the only recipe
+        that **gained** there (+0.1375 Macro-F1 on batches b03-b10);
+        every other recipe in the bank lost.  A run that opens with a
+        recipe the measurement refutes spends its first round - and its
+        first adopted parent - on a loss.
+        """
+        adapter = get_adapter("A")
+        self.assertEqual(build_plan("A", 1, [], adapter=adapter).key,
+                         adapter.hypotheses()[0].key)
+        self.assertEqual(adapter.hypotheses()[0].key,
+                         "the-scale-is-swamping-the-signal")
 
     def test_a_tried_hypothesis_is_not_repeated(self):
         first = build_plan("A", 1, [])
@@ -184,6 +202,83 @@ class PlanTest(unittest.TestCase):
         keys = {hypothesis.key for hypothesis in for_profile("A")}
         self.assertNotIn("the-tail-is-underweighted", keys)
         self.assertIn("rare-class-is-underweighted", keys)
+
+
+class PlatformHistoryShapeTest(unittest.TestCase):
+    """The plan must advance on the platform's **own** history shape.
+
+    The defect this class guards against
+    --------------------------------------
+    The platform's history record carries the hypothesis's **claim
+    sentence** in ``hypothesis`` and the key beside it, in
+    ``configuration["hypothesis"]``.  The plan used to read
+    ``record["hypothesis"]`` and match it against a key, which never
+    matched - so the plan believed that nothing had ever been tried and
+    proposed the same first hypothesis in **every** round.
+
+    The platform's own 2026-11-29 trial run (trial ``企-1``, run
+    ``85e321988d2c8fb963d7e591d63558c8``) is the evidence: profile A ran
+    ``more-data-helps`` in all ten rounds, profile B in all ten rounds,
+    and profile C ran ``the-degradation-is-relative`` in all ten rounds.
+    The bank's other hypotheses were never tried, so a run that is
+    supposed to be ten distinct experiments was ten repetitions of one.
+
+    The offline rehearsal did not catch it, because its own host sent
+    the key in ``hypothesis`` - a shape the platform never sends.  The
+    rehearsal now sends the platform's shape, and these tests pin the
+    behaviour for both shapes.
+    """
+
+    def _platform_record(self, hypothesis, index):
+        """A history record in the platform's own shape."""
+        return {
+            "id": "run-A-round-%02d" % index,
+            "hypothesis": hypothesis.claim,
+            "configuration": {"hypothesis": hypothesis.key},
+        }
+
+    def test_the_bank_advances_on_the_platform_history_shape(self):
+        for profile in ("A", "B", "C"):
+            with self.subTest(profile=profile):
+                history = []
+                seen = []
+                for round_index in range(1, len(for_profile(profile)) + 1):
+                    hypothesis = build_plan(profile, round_index, history)
+                    seen.append(hypothesis.key)
+                    history.append(self._platform_record(hypothesis, round_index))
+                self.assertEqual(
+                    len(set(seen)), len(seen),
+                    "profile %s repeated a hypothesis before its bank ran out "
+                    "on the platform's history shape" % profile)
+
+    def test_the_bank_advances_on_a_claim_only_record(self):
+        """A host that sends only the claim must still advance the bank."""
+        history = []
+        seen = []
+        for round_index in range(1, len(for_profile("B")) + 1):
+            hypothesis = build_plan("B", round_index, history)
+            seen.append(hypothesis.key)
+            history.append({"hypothesis": hypothesis.claim})
+        self.assertEqual(len(set(seen)), len(seen),
+                         "a claim-only history repeated a hypothesis")
+
+    def test_the_bank_advances_on_a_key_only_record(self):
+        history = []
+        seen = []
+        for round_index in range(1, len(for_profile("B")) + 1):
+            hypothesis = build_plan("B", round_index, history)
+            seen.append(hypothesis.key)
+            history.append({"hypothesis": hypothesis.key})
+        self.assertEqual(len(set(seen)), len(seen),
+                         "a key-only history repeated a hypothesis")
+
+    def test_an_unreadable_history_entry_does_not_break_the_plan(self):
+        for record in ({}, {"hypothesis": None}, {"hypothesis": 7},
+                       {"configuration": None}, "not a record"):
+            with self.subTest(record=record):
+                hypothesis = build_plan("A", 1, [record])
+                self.assertIsNotNone(hypothesis)
+                self.assertTrue(hypothesis.key)
 
 
 if __name__ == "__main__":
