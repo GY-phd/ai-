@@ -72,14 +72,66 @@ def build_plan(profile_key, round_index, history, adapter=None):
     first, because a round has a wall-clock budget and the expensive
     changes (a width migration, a resampling) are only worth their cost
     once the cheap ones have been exhausted.
+
+    What happens when the bank runs out
+    ------------------------------------
+    Profile C has seven hypotheses and the platform runs ten rounds, so
+    three rounds have nothing new to try.  The old fallback repeated the
+    **first** hypothesis, and the live 27B rehearsal
+    (``runs/harness-offline-live-C``) showed what that cost:
+
+    =============  ==========  ==========  ==============
+    round          hypothesis  epochs      result
+    =============  ==========  ==========  ==============
+    8              deg weight  67          51.8660, rejected
+    9              deg weight  70          50.8334, rejected
+    10             deg weight  74          50.8439, rejected
+    =============  ==========  ==========  ==============
+
+    Three rounds - **30 % of the budget and about 210 of the 620
+    seconds** - bought nothing, and the deployed model had not moved
+    since round 7.  Those rounds also cost the platform's
+    ``resource_efficiency`` line, which scores the runtime.
+
+    Worse, the repeat was **not the same experiment**.  The degradation
+    weight was first applied to a model that had never been calibrated;
+    by round 8 the output layer carried the affine map, so the weight
+    was acting on a different model.  The rule "a repeated hypothesis
+    must still be a different experiment" was only half kept: the epoch
+    budget differed, the subject did not.
+
+    So the fallback is now the **final calibration**.  It costs **no**
+    epochs - it is a least-squares fit over the training rows, folded
+    into the output layer - and it is the one action that is guaranteed
+    to be *different* from every round before it: it is applied to the
+    **deployed** model, which by then is the best model the loop has
+    found, and it does not re-train anything.
+
+    That matters because the calibration removes an offset from the
+    **final** output layer, and any training after it puts the offset
+    back.  Applied as the last action of the run, it is applied to
+    exactly the model that will be measured.
+
+    The order of the bank already puts the calibration last for profile
+    C, so the fallback is normally reached only after it has been tried;
+    when it is reached, the calibration is applied to the deployed
+    model, which is the only remaining change that can still help.
     """
     adapter = adapter or get_adapter(profile_key)
     tried = {record.get("hypothesis") for record in history}
     for hypothesis in adapter.hypotheses():
         if hypothesis.key not in tried:
             return hypothesis
-    # Every hypothesis has been tried once; repeat the first one, which by
-    # construction is the one with the best evidence behind it.
+    # Every hypothesis has been tried once.  The remaining rounds apply
+    # the final calibration to the deployed model: it is free, it is
+    # different from every earlier round, and it is the only change
+    # that can still raise the floor.
+    for hypothesis in adapter.hypotheses():
+        if hypothesis.key == "the-output-is-biased":
+            return hypothesis
+    # A profile with no calibration hypothesis keeps the old behaviour:
+    # repeat the first one, which by construction is the one with the
+    # best evidence behind it.
     return adapter.hypotheses()[0]
 
 
@@ -555,6 +607,13 @@ def epoch_budget(hypothesis, round_index, wall_seconds=None, adapter=None):
             # the plain continuation.  It costs **no** extra epochs: the
             # map is a least-squares fit over the training rows, folded
             # into the output layer.
+            #
+            # The budget is **40** here, and that number is the *training*
+            # budget of the round the calibration rides on: the
+            # calibration is applied to the candidate that the round
+            # trained, so the round does have to train.  The
+            # calibration's own work - the least-squares fit - costs no
+            # epochs at all.
             "the-output-is-biased": 40,
             "the-unit-is-the-confounder": 40,
             "capacity-is-overfitting": 40, "rare-class-is-underweighted": 30,

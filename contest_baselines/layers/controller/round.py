@@ -910,8 +910,13 @@ class RoundController:
             ),
             configuration={
                 "epochs": self.epochs,
+                "learning_rate": float(self.candidate.model.meta["learning_rate"])
+                if self.candidate is not None else None,
+                "batch_size": int(self.candidate.model.meta["batch_size"])
+                if self.candidate is not None else None,
                 "hypothesis": self.hypothesis.key,
                 "adopted": self.adopted,
+                "applied": self.changed,
                 "validation_before": self.parent_record.values,
                 "validation_after": self.candidate_record.values,
                 # The selection slice and the guard travel with the entry

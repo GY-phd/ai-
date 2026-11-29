@@ -279,7 +279,25 @@ def _run_round(dataset_key, round_index, history, work, parent=None, live=None):
 
 
 def _ledger_entry(host, dataset_key, round_index):
-    """The history record this round leaves behind."""
+    """The history record this round leaves behind.
+
+    The record has to carry the **whole** chain that the competition's
+    requirement asks for - "read the history, run the experiment, decide
+    from the result" - because a reviewer reads the ledger, not the
+    running process.  So it carries the four parts explicitly:
+
+    * what the round **read** (the history it was given, and the
+      hypothesis it chose out of it);
+    * what it **did** (the change, the falsifier, the training
+      configuration, the model call);
+    * what it **measured** (before and after, plus the slice and the
+      guard);
+    * what it **decided**, and why.
+
+    The participant's own ``finish`` frame already carries most of it;
+    this function copies it through and adds the pieces the frame
+    leaves implicit.
+    """
     record = host.finished or {}
     configuration = record.get("configuration") or {}
     entry = {
@@ -304,7 +322,46 @@ def _ledger_entry(host, dataset_key, round_index):
                 "selection_guard"):
         if configuration.get(key) is not None:
             entry[key] = configuration[key]
+
+    # ---- the four parts of the chain, spelled out ----------------------
+    # The participant's ``finish`` frame carries the **claim** in its
+    # ``hypothesis`` field and the **change** inside ``configuration``'s
+    # ``applied`` block.  Both are copied out under names that say what
+    # they are, so a reader (and the compliance checker) can see the
+    # chain without having to parse prose.
+    change_summary = record.get("change_summary") or ""
+    entry["hypothesis_claim"] = (record.get("hypothesis")
+                                 or change_summary.split(" Applied:")[0].strip())
+    applied = configuration.get("applied")
+    if applied:
+        entry["change"] = json.dumps(applied, ensure_ascii=False)
+    elif " Applied:" in change_summary:
+        entry["change"] = change_summary.split(" Applied:", 1)[1]
+    entry["falsifier"] = _falsifier_of(dataset_key, configuration.get("hypothesis"))
+    entry["epochs"] = configuration.get("epochs")
+    entry["learning_rate"] = configuration.get("learning_rate")
+    entry["batch_size"] = configuration.get("batch_size")
+    entry["model_calls"] = len(record.get("model_call_ids") or [])
+    entry["decision"] = "adopted" if configuration.get("adopted") else "refuted"
     return entry
+
+
+def _falsifier_of(dataset_key, hypothesis_key):
+    """The falsifier the round was measured against.
+
+    It is read from the hypothesis bank rather than re-typed, so the
+    ledger cannot drift away from the claim it is evidence for.
+    """
+    if not hypothesis_key:
+        return ""
+    try:
+        from contest_baselines.adapters.registry import get as get_adapter
+        for hypothesis in get_adapter(dataset_key).hypotheses():
+            if hypothesis.key == hypothesis_key:
+                return hypothesis.falsifier
+    except Exception:  # noqa: BLE001 - the ledger must not break on this
+        return ""
+    return ""
 
 
 def main(argv=None):
@@ -386,10 +443,19 @@ def main(argv=None):
                 advanced = True
 
             round_entry = {
+                "id": entry.get("id"),
                 "round": round_index,
                 "exit_code": host.exit_code,
                 "hypothesis": entry["hypothesis"],
+                "hypothesis_claim": entry.get("hypothesis_claim"),
+                "change": entry.get("change"),
+                "falsifier": entry.get("falsifier"),
                 "adopted": entry["adopted"],
+                "decision": entry.get("decision"),
+                "reason": entry.get("reason"),
+                "epochs": entry.get("epochs"),
+                "learning_rate": entry.get("learning_rate"),
+                "batch_size": entry.get("batch_size"),
                 "validation_before": entry["validation_before"],
                 "validation_after": entry["validation_after"],
                 "selected_artifact_id": entry["selected_artifact_id"],
@@ -446,15 +512,30 @@ def main(argv=None):
                     encoding="utf-8")
     print("wrote %s" % path)
 
-    # The ledger, in the same shape the platform's state carries.
+    # The ledger, in the same shape the platform's state carries.  It is
+    # written from the **enriched** round records, not from a hand-built
+    # copy of a few fields, so the ledger carries the whole
+    # "history -> experiment -> decision" chain and the compliance
+    # checker can verify it without re-deriving anything.
     with (out / "ledger.jsonl").open("w", encoding="utf-8") as stream:
         for key in keys:
             for record in report["datasets"][key]["rounds"]:
                 entry = {
-                    "dataset_key": key,
+                    "id": record.get("id") or "offline-%s-round-%d" % (key, record["round"]),
                     "round": record["round"],
+                    "round_index": record["round"],
+                    "dataset_key": key,
                     "hypothesis": record["hypothesis"],
+                    "hypothesis_claim": record.get("hypothesis_claim"),
+                    "change": record.get("change"),
+                    "falsifier": record.get("falsifier"),
                     "adopted": record["adopted"],
+                    "decision": record.get("decision"),
+                    "reason": record.get("reason"),
+                    "epochs": record.get("epochs"),
+                    "learning_rate": record.get("learning_rate"),
+                    "batch_size": record.get("batch_size"),
+                    "model_calls": record.get("model_calls"),
                     "validation_before": record["validation_before"],
                     "validation_after": record["validation_after"],
                     "selected_artifact_id": record["selected_artifact_id"],

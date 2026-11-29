@@ -28,11 +28,12 @@ def main():
     model_cfg = PKG / "01_模型配置" / "模型配置.txt"
     run_doc = PKG / "04_系统运行说明文档" / "系统运行说明文档.pdf"
     spec = PKG / "05_项目说明书" / "项目说明书.pdf"
-    report = PKG / "03_云端实验记录" / "run_report.json"
-    ledger = PKG / "03_云端实验记录" / "ledger.jsonl"
-    record_pdf = PKG / "03_云端实验记录" / "云端实验记录.pdf"
-    record_txt = PKG / "03_云端实验记录" / "云端实验记录.txt"
-    swanlab = PKG / "03_云端实验记录" / "swanlab"
+    record_folder = PKG / "03_云端实验记录"
+    report = record_folder / "原始证据" / "run_report.json"
+    ledger = record_folder / "原始证据" / "ledger.jsonl"
+    record_pdf = record_folder / "云端实验记录.pdf"
+    record_txt = record_folder / "云端实验记录.txt"
+    swanlab = record_folder / "原始证据" / "swanlab"
     zip_path = PKG / "06_源码与依赖" / "智训引擎-源码包-v10.zip"
 
     swan_bytes = sum(p.stat().st_size for p in swanlab.glob("*.jsonl"))

@@ -124,8 +124,11 @@ def main():
         if path.stat().st_size > 50 * MB:
             problems.append("%s 超出 50 MB" % rel)
 
-    raw = PKG / "03_云端实验记录" / "run_report.json"
-    ledger = PKG / "03_云端实验记录" / "ledger.jsonl"
+    # The raw evidence lives in a clearly-marked subfolder, so the
+    # reviewer sees the PDF/TXT at the top level and the machine-readable
+    # records one level down.
+    raw = PKG / "03_云端实验记录" / "原始证据" / "run_report.json"
+    ledger = PKG / "03_云端实验记录" / "原始证据" / "ledger.jsonl"
     for path in (raw, ledger):
         if not path.exists():
             problems.append("原始证据 %s 缺失" % path.name)

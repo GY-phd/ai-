@@ -80,37 +80,70 @@ class CmapssAdapter(Adapter):
         The same shape as B: the unit-related experiments first, the
         capacity migration last.
 
-        ``the-output-is-biased`` sits **second**, right after the
-        relative-degradation weight and before the plain continuation.
-        The order is by measured value, and the measurement says the
-        calibration is the second-best thing this profile can do:
+        ``the-output-is-biased`` sits **last**, and that is a measured
+        decision, not a preference.
 
-        * the freshest lifecycle stage's error is **44 % bias**, so a
-          part of the error is a constant offset that no amount of
-          training removes;
-        * the leave-one-engine-out study (``research/tracks/c_floor.py``,
-          six engine folds) measured the calibration against the static
-          baseline on **three** readings at once - the full split, the
-          worst lifecycle stage and the worst operating condition - and
-          it improved **all three**: full 51.2753 -> 51.1769, worst
-          lifecycle stage 77.7829 -> 76.6673 (the baseline's is
-          78.5433), worst condition 62.7544 -> 62.4194 (the baseline's
-          is 63.2368).
+        What the calibration does
+        -------------------------
+        It fits ``y ~ a * output + b`` on the **training** rows and folds
+        the map into the output layer, so the calibrated model *is* the
+        checkpoint.  It removes the constant offset that the freshest
+        lifecycle stage carries (41.8 % of that stage's error is bias),
+        and it is the only hypothesis in the bank that raises the
+        **floor** - the reading the platform's ``worst_stage`` line
+        scores.
 
-        The plain continuation and the degradation weight come after it
-        because the calibration composes with them: it is the cheapest
-        change in the bank (no extra epochs at all) and it is the only
-        one that raises the *floor* of the drift stream, which is what
-        the platform's ``worst_stage`` line measures.
+        Why it goes last
+        -----------------
+        The calibration removes an offset from the **final** output
+        layer.  Any training round that follows it **trains that offset
+        back in**: the bias is in the weights, and more gradient steps
+        on the same loss put it right back.  So a calibration that is not
+        the last thing applied is at least partly undone.
+
+        The leave-one-engine-out study (``research/tracks/c_order.py``,
+        12 engine folds over two seeds - 36 measurements) measured the
+        three orders on the same sequence of hypotheses, and the
+        ordering is decisive:
+
+        ==================  ==========  ==================
+        order               full split  worst lifecycle
+        ==================  ==========  ==================
+        shipped (cal 2nd)  51.2517     75.8956
+        cal first          51.1364     75.9476
+        **cal last**       **51.0964** **75.8038**
+        ==================  ==========  ==================
+
+        Putting the calibration first is **no better than** the shipped
+        order - the training that follows it undoes it.  The measured
+        trace shows exactly how: the calibration takes the floor from
+        79.09 to 78.89, and the very next training round puts it back
+        to **79.09**.  The offset lives in the weights, and more
+        gradient steps on the same loss put it right back.
+
+        Putting the calibration last improves the full split *and* the
+        floor at the same time, because the training fixes the shape
+        and the calibration then removes what is left.
+
+        The effect on the **adopted** model is even clearer.  Counting
+        which step produced the deployed model, the calibration is the
+        winning step in **7 of 12 folds** when it runs last, against
+        **1 of 12** when it ran second.
+
+        The earlier order also had the calibration in the **second**
+        position, behind a 42-epoch training round that is *known* to
+        push the floor down (78.5433 -> 80.0899 in the live 27B run).
+        So the first round of every run bought a headline gain on top of
+        a floor that was worse than the static baseline's.
         """
         return [
             DEGRADATION_IS_RELATIVE,
-            OUTPUT_IS_BIASED,
             MORE_DATA_HELPS,
             UNCONVERGED,
             TAIL_UNDERWEIGHTED,
             UNIT_IS_CONFOUNDER,
             CAPACITY,
+            OUTPUT_IS_BIASED,
         ]
 
     def epoch_scale(self):

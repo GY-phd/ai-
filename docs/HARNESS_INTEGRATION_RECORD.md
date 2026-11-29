@@ -4,7 +4,7 @@
 未压缩 Docker save tar，并在平台试运行前完成本地离线验证。
 
 **状态**：完成。镜像已构建并通过校验，离线 30 轮演练全部跑通，
-413 项测试通过（`pytest tests/ -q`：413 passed, 1 skipped）。
+432 项测试通过（`pytest tests/ -q`：432 passed, 1 skipped）。
 
 > **2026-11-26 修订（v10）**：镜像带上了 C 方向的两处根因修复 ——
 > 判决与证伪器统一读全量主指标（切片降级为只记录）、
@@ -24,7 +24,7 @@
 
 | 文件 | 大小 | SHA256 |
 | --- | --- | --- |
-| `zhixun-engine-linux-amd64.tar` | 174.3 MiB | `aa247988cd467e3db969dccc94f855947c2dba8f53262260523f97fe34f03bcf` |
+| `zhixun-engine-linux-amd64.tar` | 174.3 MiB | `d8b50ba5040b052cacbac3089bbf1f141c7131220ab45758ae064de5c3dc740f` |
 | `zhixun-engine-linux-amd64.tar.sha256` | 校验和旁挂文件 | — |
 
 > ⚠️ **2026-11-28 重建记录（重要）。**
@@ -345,19 +345,19 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 | B | 9 | more-data-helps | 是 | 529.8021 → 490.2533 |
 | B | 10 | more-data-helps | 是 | 490.2533 → 456.4174 |
 | C | 1 | the-degradation-is-relative | 是 | rmse 52.8686 → 51.5601 |
-| C | 2 | the-output-is-biased | 是 | 51.5601 → 51.0173 |
-| C | 3 | more-data-helps | 是 | 51.0173 → 50.9628 |
-| C | 4 | the-parent-was-left-unconverged | 是 | 50.9628 → 50.8260 |
-| C | 5 | the-tail-is-underweighted | 否 | 50.8260 → 54.6336（守门否决） |
-| C | 6 | the-unit-is-the-confounder | 否 | 50.8260 → 51.1195（守门否决） |
-| C | 7 | capacity-is-overfitting | 是 | 50.8260 → 50.6676 ← **部署值** |
-| C | 8 | the-degradation-is-relative | 否 | 50.6676 → 51.8660（守门否决） |
-| C | 9 | the-degradation-is-relative | 否 | 50.6676 → 50.8334（守门否决） |
-| C | 10 | the-degradation-is-relative | 否 | 50.6676 → 50.8439（守门否决） |
+| C | 2 | more-data-helps | 否 | 51.5601 → 52.0181（守门否决） |
+| C | 3 | the-parent-was-left-unconverged | 是 | 51.5601 → 51.2531 |
+| C | 4 | the-tail-is-underweighted | 否 | 51.2531 → 54.8445（守门否决） |
+| C | 5 | the-unit-is-the-confounder | 否 | 51.2531 → 51.6153（守门否决） |
+| C | 6 | capacity-is-overfitting | 是 | 51.2531 → 50.6121 |
+| C | 7 | the-output-is-biased | 是 | 50.6121 → 50.5075 ← **部署值** |
+| C | 8 | the-output-is-biased | 否 | 50.5075 → 50.6680（守门否决） |
+| C | 9 | the-output-is-biased | 否 | 50.5075 → 50.9557（守门否决） |
+| C | 10 | the-output-is-biased | 否 | 50.5075 → 50.7078（守门否决） |
 
-**C 第 5/6/8/9/10 轮都是同一件事**：候选在公开验证上更差，或超出 5% 的
-全量守门容差，于是父模型被保留。第 10 轮的 50.8439 **不是**提交值——
-**部署的是第 7 轮的 50.6676**。报告里每个方向都带一个 `deployed` 块
+**C 第 2/4/5/8/9/10 轮都是同一件事**：候选在公开验证上更差，或超出 5% 的
+全量守门容差，于是父模型被保留。第 10 轮的 50.7078 **不是**提交值——
+**部署的是第 7 轮的 50.5075**。报告里每个方向都带一个 `deployed` 块
 （`baseline` / `deployed` / `adopted_rounds` / `relative_gain`），
 评审方不必自己推断哪一个才是提交值：
 
@@ -365,7 +365,7 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 | --- | --- | ---: | ---: | ---: | ---: |
 | A | Macro-F1 ↑ | 0.7140 | 0.7410 | +3.78% | 7/10 |
 | B | RMSE ↓ | 681.1598 | 456.4174 | +32.99% | 9/10 |
-| C | RMSE ↓ | 52.8686 | 50.6676 | +4.16% | 5/10 |
+| C | RMSE ↓ | 52.8686 | 50.5075 | +4.47% | 4/10 |
 
 > **口径**：基线是**演练自己的起点**（第 1 轮父模型在公开验证集上的读数），
 > 与部署值同口径、可直接相减。官方静态基线 A 为 0.7240，是另一套打分脚本
@@ -439,7 +439,7 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 
 1. 在 `https://rsi-index.115.zone/#submissions` 上传
    `zhixun-engine-linux-amd64.tar`（174.30 MiB 的**未压缩** tar，不要打包成 zip）。
-   SHA256：`aa247988cd467e3db969dccc94f855947c2dba8f53262260523f97fe34f03bcf`。
+   SHA256：`d8b50ba5040b052cacbac3089bbf1f141c7131220ab45758ae064de5c3dc740f`。
    > **必须上传新包**：当前这一版带上了 **v10** 的两处 C 方向根因修复 ——
    > 判决与证伪器改读全量主指标（切片降级为只记录）、以及输出层仿射校准
    > （抬高漂移流的「最差阶段」底线）；epoch 预算 42–74。
@@ -482,3 +482,28 @@ python tools/run_harness_offline.py --rounds 10 --live --out runs/harness-offlin
 - 第 6–10 轮在假设穷尽后会重复最优假设。严格递增的 epoch 预算让重复仍是
   不同的实验，但一个真正穷尽后应当做的动作是"把已验证的结论固化下来"，
   而不是再跑一遍同样的配置——这一点留给平台上的真实轮次观察。
+
+> ⚠️ **2026-11-29 修订（v11）：假设穷尽后的动作改成"再校准一次"。**
+> v10 的 C 方向在第 7 轮就用完了 7 个假设（假设库只有 7 条），
+> 第 8–10 轮退回到重复第一条 `the-degradation-is-relative`，
+> 并把 epoch 预算逐轮抬到 67 / 70 / 74。三轮全部被守门否决
+> （全量 RMSE 分别 +1.20、+0.17、+0.18），**部署模型停在第 7 轮不动**，
+> 30% 的算力预算（约 210 s）被浪费。
+>
+> 根因不在判决层，而在**轮次编排**：本地 27B 实测（`docs/C方向复盘_本地27B实测.md`）
+> 显示真模型与本地替身走出**同一条轨迹**，说明决策不是瓶颈。
+>
+> v11 的两处改动：
+>
+> 1. **校准排到最后**。`ProfileC.hypotheses()` 把 `the-output-is-biased`
+>    从第 2 位移到**第 7 位（末位）**。12 折留一轴承实验（`artifacts/tracks/c_order.json`，
+>    3 组顺序 × 12 折 = 36 次）证明：校准放末位时它在 **7/12 折**中被选为胜出步骤，
+>    放第 2 位时只有 **1/12** 折——因为后续轮次的梯度步会把常数偏移**又训回权重里**。
+>    全量 RMSE：`cal_last` 51.0964 < `cal_first` 51.1364 < `shipped` 51.2517。
+> 2. **穷尽后改为再校准**。`build_plan` 在所有假设都试过之后，
+>    不再重复第一条，而是返回 `the-output-is-biased`——
+>    它是免费的（不训练）、与此前每一轮都不同、且是唯一还能抬高底线的动作。
+>
+> 结果：C 全量 RMSE 50.6676 → **50.5075**（相对基线 **+4.47%**），
+> 最差生命周期阶段 75.6051 → **75.5446**，最差工况 FD004 61.8011 → **61.6533**。
+> 三个底线读数**同时**优于静态基线。

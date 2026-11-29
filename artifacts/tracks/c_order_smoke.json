@@ -1,0 +1,245 @@
+{
+ "format": "contest.research.c-order.v1",
+ "epochs": 20,
+ "lr": 0.008,
+ "seeds": [
+  42
+ ],
+ "arms": {
+  "shipped": [
+   "deg",
+   "cal",
+   "data",
+   "unconv",
+   "tail",
+   "unit",
+   "cap"
+  ],
+  "cal_first": [
+   "cal",
+   "deg",
+   "data",
+   "unconv",
+   "tail",
+   "unit",
+   "cap"
+  ]
+ },
+ "baseline": {
+  "life": {
+   "stage1": 78.543299768547,
+   "stage2": 50.03033679885555,
+   "stage3": 48.453912096207674,
+   "stage4": 47.481589852679186,
+   "stage5": 28.12523741088125,
+   "worst": 78.543299768547,
+   "full": 52.86857256611151
+  },
+  "cond": {
+   "FD001": 42.83453261937968,
+   "FD002": 41.152059506011675,
+   "FD003": 55.355939500721526,
+   "FD004": 63.236794880334166,
+   "worst": 63.236794880334166,
+   "full": 52.86857256611151
+  }
+ },
+ "records": [
+  {
+   "seed": 42,
+   "fold": 0,
+   "arm": "shipped",
+   "trace": [
+    {
+     "step": "deg",
+     "full": 54.237060924896966,
+     "worst_lifecycle": 82.31729124399887,
+     "worst_condition": 65.59417578322635
+    },
+    {
+     "step": "cal",
+     "full": 54.380804239846604,
+     "worst_lifecycle": 75.96759350894426,
+     "worst_condition": 63.12706948868519
+    },
+    {
+     "step": "data",
+     "full": 52.42011942083704,
+     "worst_lifecycle": 71.69959357349094,
+     "worst_condition": 62.394560742186215
+    },
+    {
+     "step": "unconv",
+     "full": 53.204405572705944,
+     "worst_lifecycle": 76.12044573017431,
+     "worst_condition": 63.546922991264495
+    },
+    {
+     "step": "tail",
+     "full": 53.320346434533946,
+     "worst_lifecycle": 72.78215774094053,
+     "worst_condition": 62.93892423741642
+    },
+    {
+     "step": "unit",
+     "full": 51.81932261777247,
+     "worst_lifecycle": 75.73250619367069,
+     "worst_condition": 62.34741829658615
+    },
+    {
+     "step": "cap",
+     "full": 51.48126483928355,
+     "worst_lifecycle": 75.14806805360257,
+     "worst_condition": 61.986169921600066
+    }
+   ]
+  },
+  {
+   "seed": 42,
+   "fold": 0,
+   "arm": "cal_first",
+   "trace": [
+    {
+     "step": "cal",
+     "full": 53.171946950909934,
+     "worst_lifecycle": 74.90023389595017,
+     "worst_condition": 62.22620729466264
+    },
+    {
+     "step": "deg",
+     "full": 54.238380768506104,
+     "worst_lifecycle": 82.3390782443408,
+     "worst_condition": 65.60053596167019
+    },
+    {
+     "step": "data",
+     "full": 52.44546858813723,
+     "worst_lifecycle": 71.71572091267862,
+     "worst_condition": 62.42562218078823
+    },
+    {
+     "step": "unconv",
+     "full": 53.221492094584384,
+     "worst_lifecycle": 76.14894168212516,
+     "worst_condition": 63.557299866443486
+    },
+    {
+     "step": "tail",
+     "full": 53.38929086920423,
+     "worst_lifecycle": 72.63641956410422,
+     "worst_condition": 62.96345522707206
+    },
+    {
+     "step": "unit",
+     "full": 51.83958719635875,
+     "worst_lifecycle": 75.52330216012709,
+     "worst_condition": 62.29989308342813
+    },
+    {
+     "step": "cap",
+     "full": 51.46706042341992,
+     "worst_lifecycle": 75.04968782148921,
+     "worst_condition": 61.94698777851935
+    }
+   ]
+  },
+  {
+   "seed": 42,
+   "fold": 1,
+   "arm": "shipped",
+   "trace": [
+    {
+     "step": "deg",
+     "full": 55.16947651594034,
+     "worst_lifecycle": 90.2824681844635,
+     "worst_condition": 69.64355911126982
+    },
+    {
+     "step": "cal",
+     "full": 53.63151595494009,
+     "worst_lifecycle": 83.23385364459429,
+     "worst_condition": 66.11093472251052
+    },
+    {
+     "step": "data",
+     "full": 51.8335383024655,
+     "worst_lifecycle": 81.50818228021527,
+     "worst_condition": 64.00425825556236
+    },
+    {
+     "step": "unconv",
+     "full": 54.01056211414293,
+     "worst_lifecycle": 84.61967046516482,
+     "worst_condition": 66.08430998213143
+    },
+    {
+     "step": "tail",
+     "full": 51.911528069011865,
+     "worst_lifecycle": 79.7089227149038,
+     "worst_condition": 64.26599373686525
+    },
+    {
+     "step": "unit",
+     "full": 53.053326224678614,
+     "worst_lifecycle": 87.37961858439282,
+     "worst_condition": 66.83645374705185
+    },
+    {
+     "step": "cap",
+     "full": 52.25467831589786,
+     "worst_lifecycle": 80.90500879726501,
+     "worst_condition": 64.88664267261046
+    }
+   ]
+  },
+  {
+   "seed": 42,
+   "fold": 1,
+   "arm": "cal_first",
+   "trace": [
+    {
+     "step": "cal",
+     "full": 53.03605408907805,
+     "worst_lifecycle": 82.79861036178447,
+     "worst_condition": 64.70470293486134
+    },
+    {
+     "step": "deg",
+     "full": 55.16523139767165,
+     "worst_lifecycle": 90.27077177756168,
+     "worst_condition": 69.64059436297657
+    },
+    {
+     "step": "data",
+     "full": 51.824193319802404,
+     "worst_lifecycle": 81.48654990002983,
+     "worst_condition": 64.01045908907561
+    },
+    {
+     "step": "unconv",
+     "full": 53.979032760374096,
+     "worst_lifecycle": 84.56527526848714,
+     "worst_condition": 66.07079398229789
+    },
+    {
+     "step": "tail",
+     "full": 51.92099472291793,
+     "worst_lifecycle": 79.68330963531932,
+     "worst_condition": 64.27955298679055
+    },
+    {
+     "step": "unit",
+     "full": 53.05527346103545,
+     "worst_lifecycle": 87.41880624010732,
+     "worst_condition": 66.84560278139494
+    },
+    {
+     "step": "cap",
+     "full": 52.2483468053368,
+     "worst_lifecycle": 80.91874971014133,
+     "worst_condition": 64.91010131058438
+    }
+   ]
+  }
+ ]
+}
