@@ -48,6 +48,45 @@ PKG = ROOT / "提交材料_20261125"
 
 MB = 1024 * 1024
 
+# The deliverables that are archives rather than plain text.  A
+# credential inside one of these would reach the reviewers while every
+# plain-text check stayed silent.
+ARCHIVE_SUFFIXES = {".docx", ".zip"}
+
+
+def _scan_package_for_credentials():
+    """Every credential in the package, wherever it hides.
+
+    Plain text is read directly.  A ``.docx`` and the source ``.zip``
+    are opened and their members are read, because that is where a
+    key would slip through.
+    """
+    problems = []
+    for path in sorted(PKG.rglob("*")):
+        if not path.is_file():
+            continue
+        suffix = path.suffix.lower()
+        if suffix in secret_scan.TEXT_SUFFIXES:
+            body = path.read_text(encoding="utf-8", errors="replace")
+            for kind, _matched, line in secret_scan.scan_text(body):
+                problems.append("%s 第 %d 行出现了 %s 凭据"
+                                % (path.name, line, kind))
+        elif suffix in ARCHIVE_SUFFIXES:
+            try:
+                with zipfile.ZipFile(path) as archive:
+                    for member in archive.namelist():
+                        if member.endswith("/"):
+                            continue
+                        if Path(member).suffix.lower() not in secret_scan.TEXT_SUFFIXES:
+                            continue
+                        body = archive.read(member).decode("utf-8", "ignore")
+                        for kind, _matched, line in secret_scan.scan_text(body):
+                            problems.append("%s 的 %s 第 %d 行出现了 %s 凭据"
+                                            % (path.name, member, line, kind))
+            except zipfile.BadZipFile:
+                problems.append("%s 不是有效的压缩包，无法检查" % path.name)
+    return problems
+
 # row number, label, relative path, format, limit in bytes
 ROWS = [
     (34, "模型配置", "01_模型配置/作品文档.txt", "txt", 50 * MB),
@@ -150,6 +189,15 @@ def main():
                        and "scan_for_secrets" not in n]
         if secret_like:
             problems.append("源码包含疑似密钥文件：%s" % secret_like[:5])
+
+    # No credential may sit in anything the package delivers.
+    #
+    # The text files are the obvious place, but two of the deliverables
+    # are **archives**: a ``.docx`` is a ZIP of XML parts, and the
+    # source package is a ZIP of files.  A credential in either would
+    # ship to the reviewers while every plain-text check stayed
+    # silent - so the archives are opened and scanned too.
+    problems.extend(_scan_package_for_credentials())
 
     print()
     # The rule accepts pdf or txt for the experiment record, so both

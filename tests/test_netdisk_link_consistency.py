@@ -43,6 +43,49 @@ def _docx_text(path):
     return re.sub(r"<[^>]+>", "", xml)
 
 
+class TestTheCredentialSweepActuallyFires:
+    """A sweep that never fires proves nothing.
+
+    The sweep is planted with a credential in each of the three places
+    one can hide - a plain text file, the XML inside a ``.docx``, and
+    a member of the source ``.zip`` - and it has to find all three.
+    Without this, a sweep that silently stopped working would look
+    exactly like a clean package.
+    """
+
+    def _scan(self, folder):
+        import check_submission_package as checker
+        original = checker.PKG
+        checker.PKG = folder
+        try:
+            return checker._scan_package_for_credentials()
+        finally:
+            checker.PKG = original
+
+    def test_it_finds_a_credential_in_each_hiding_place(self):
+        import tempfile
+
+        key = "trio_" + "38GR1Gr5mKZOnP5wr2ETxxZuiSYwhOIsErZMy"
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "pkg"
+            folder.mkdir()
+
+            (folder / "a.txt").write_text("k = %s\n" % key, encoding="utf-8")
+
+            with zipfile.ZipFile(folder / "b.docx", "w") as archive:
+                archive.writestr("word/document.xml",
+                                 "<p>%s</p>" % key)
+
+            with zipfile.ZipFile(folder / "c.zip", "w") as archive:
+                archive.writestr("x.py", "k = %s\n" % key)
+
+            found = self._scan(folder)
+            assert len(found) == 3, found
+            assert any("a.txt" in item for item in found), found
+            assert any("b.docx" in item for item in found), found
+            assert any("c.zip" in item for item in found), found
+
+
 class TestNetDiskLinkIsConsistent:
     def test_every_document_that_names_a_link_names_the_same_one(self):
         found = {}
@@ -78,9 +121,33 @@ class TestNetDiskLinkIsConsistent:
 
         The check is by **shape**, not by a list of known keys: a
         rotated key has to be caught the day it is written.
+
+        It covers the **archives** too.  A ``.docx`` is a ZIP of XML
+        parts and the source package is a ZIP of files, so a key
+        inside either would ship to the reviewers while every
+        plain-text check stayed silent.
         """
+        import zipfile
+
         for path in _text_files():
             body = path.read_text(encoding="utf-8", errors="replace")
             for kind, _matched, line in secret_scan.scan_text(body):
                 raise AssertionError("%s carries a %s secret at line %d"
                                      % (path.name, kind, line))
+
+        for path in sorted(PKG.rglob("*")):
+            if not path.is_file():
+                continue
+            if path.suffix.lower() not in (".docx", ".zip"):
+                continue
+            with zipfile.ZipFile(path) as archive:
+                for member in archive.namelist():
+                    if member.endswith("/"):
+                        continue
+                    if Path(member).suffix.lower() not in secret_scan.TEXT_SUFFIXES:
+                        continue
+                    body = archive.read(member).decode("utf-8", "ignore")
+                    for kind, _matched, line in secret_scan.scan_text(body):
+                        raise AssertionError(
+                            "%s holds %s, which carries a %s secret "
+                            "at line %d" % (path.name, member, kind, line))

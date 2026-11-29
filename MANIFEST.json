@@ -1,7 +1,7 @@
 {
   "name": "zhixun-engine-b",
   "contains_model_weights": false,
-  "total_bytes": 10766625,
+  "total_bytes": 10772507,
   "file_count": 521,
   "note": "Weights are intentionally absent; the harness regenerates them from the data package at evaluation time.",
   "digest_form": "sha256 over the canonical form of the file (LF line endings, binary payloads untouched), so the digest and the recorded size are the same on every platform.",
@@ -1695,8 +1695,8 @@
       "sha256": "4efd59b2a0c669019c5204e2328a36061ecef0cf8eeefe0dc6c087a3b9f38833"
     },
     "tests/test_netdisk_link_consistency.py": {
-      "bytes": 3252,
-      "sha256": "21089765bb969e7736d30edefd8ddabf815a752266b82304656873b052d6b90a"
+      "bytes": 5952,
+      "sha256": "49ba4a284d3cfdb9627be02d15ba18a19d0d3160c07b12a1333c50de06c90d52"
     },
     "tests/test_policy.py": {
       "bytes": 2301,
@@ -1719,8 +1719,8 @@
       "sha256": "e29c4c73e1bc4de6f8c5a075e7858e49727f5052975498cd6a07a173d6516fea"
     },
     "tests/test_secret_scan.py": {
-      "bytes": 4841,
-      "sha256": "1768be5848711e83ff541e843cc6958faf70a7692481fbec1196954c4aeca613"
+      "bytes": 5543,
+      "sha256": "49322ff548203fd1ac45f84c831ac9bd925542e07d6e069e9ebf9743b3c72b81"
     },
     "tests/test_selection_conjunction.py": {
       "bytes": 7765,
@@ -1827,8 +1827,8 @@
       "sha256": "13be5d00057db5721a1c19d73413a4bd9c294d867a675fd93037e000d7cc0cc4"
     },
     "tools/check_submission_package.py": {
-      "bytes": 7987,
-      "sha256": "0b4fa36202fefb29af52690222b1b0613e497c779a8b3040fa043639d40f5bb3"
+      "bytes": 10232,
+      "sha256": "6240f1db14f903636e65ff0ee60dc7dc68288542df88d1454186da6cd37ed864"
     },
     "tools/choose_profile_b_target.py": {
       "bytes": 5490,
@@ -1939,8 +1939,8 @@
       "sha256": "93d4961502772a3cc7e2bb84ccead4af64c164d0e40f7ae1719642e6bf8705f4"
     },
     "tools/secret_scan.py": {
-      "bytes": 4510,
-      "sha256": "579cf846e841ab08abbdcea37d7faaf441b9e75a9baabf48f7cf0deb2ea52bae"
+      "bytes": 4745,
+      "sha256": "62960e43ed3f257bd561d2a429581fe937ab7c7f1128a7780c6bd7d87d72cefd"
     },
     "tools/show_run.py": {
       "bytes": 2661,

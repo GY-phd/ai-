@@ -121,6 +121,23 @@ class TestTheRepositoryIsClean(unittest.TestCase):
                          "these tracked files carry a credential: %s"
                          % offenders)
 
+    def test_the_check_would_notice_a_planted_credential(self):
+        """The clean result above only means something if the check
+        can fail.
+
+        A scanner whose pattern quietly stopped matching would report
+        a clean repository forever.  So a credential is planted in a
+        temporary file and the same code path has to find it.
+        """
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "planted.py"
+            path.write_text("KEY = %s\n" % SAMPLE_PYTRIO, encoding="utf-8")
+            hits = secret_scan.scan_file(path)
+            self.assertEqual(1, len(hits))
+            self.assertEqual("pytrio", hits[0][0])
+
 
 if __name__ == "__main__":
     unittest.main()

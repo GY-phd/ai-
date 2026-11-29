@@ -50,7 +50,11 @@ SECRET_PATTERNS = (
 # key.  The scanner reads them to be sure they do not, but a hit there
 # is reported with the file and the line so a human can judge it.
 TEXT_SUFFIXES = {".md", ".txt", ".py", ".json", ".jsonl", ".yml", ".yaml",
-                 ".cfg", ".ini", ".toml", ".sh", ".ps1", ".html", ".csv"}
+                 ".cfg", ".ini", ".toml", ".sh", ".ps1", ".html", ".csv",
+                 # A ``.docx`` is a ZIP of XML parts, so the XML has to
+                 # be read too - otherwise a key in the document body
+                 # would ship while every text check stayed silent.
+                 ".xml"}
 
 
 def find_secrets(text: str) -> list:
